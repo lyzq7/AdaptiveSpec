@@ -41,7 +41,7 @@
 |[70 TTFT、TPOT 与吞吐](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/70)|首项和后续有效项的分母|会话时钟|[Result::tpot_ms](../src/engine/session.cpp)|[Baseline.LimitsEosAndInterrupt](../tests/unit/cache.cpp)|[单项边界与正式表 TTFT、TPOT](BENCHMARK_REPORT.md)|
 |[71 显存账本](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/71)|权重、KV、工作区分账|元数据估算与准入|[Llama::kv_bytes_per_token](../src/backend/llama.cpp)|[Real.Tokenizer](../tests/integration/real.cpp)|[每位置 114688 B，另报适配器峰值](experiments.md)|
 |[72 推理成本模型](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/72)|边际成本和实际产出|硬件调度|[Adaptive::estimate](../src/policy/adaptive.cpp)|[Policy.TrueEndToEndCostWins](../tests/unit/policy.cpp)|[高接受但草稿过慢的反例](BENCHMARK_REPORT.md)|
-|[73 解码策略](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/73)|贪心与其他采样的区别|贪心特例|[greedy_scalar](../src/backend/greedy.cpp)|[Greedy.StableAndFinite](../tests/unit/backend.cpp)|[并列、NaN、无穷边界](experiments.md)|
+|[73 解码策略](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/73)|贪心与其他采样的区别|贪心特例|[greedy_scalar](../src/backend/greedy.cpp)、[hip_top1_chain](../src/backend/top1.hpp)、[aspec_top1](../src/gpu/top1.cuh)|[Greedy.StableAndFinite](../tests/unit/backend.cpp)、[top1](../experiments/top1.py)|[并列、NaN、无穷边界和设备采样](experiments.md)|
 
 ## 服务、准入和调度
 

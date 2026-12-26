@@ -126,7 +126,7 @@ Task parse_task(const Json& j) {
     return t;
 }
 Limits parse_limits(const Json& j) {
-    keys(j, {"context", "batch", "threads", "sequences", "gpu_layers", "flash"});
+    keys(j, {"context", "batch", "threads", "sequences", "gpu_layers", "flash", "hip_argmax"});
     Limits c;
     c.context = integer(j, "context", 2048, 2, 131072);
     c.batch = integer(j, "batch", std::min(256, c.context), 1, 4096);
@@ -136,6 +136,9 @@ Limits parse_limits(const Json& j) {
     if (j.contains("flash") && !j.at("flash").is_boolean())
         throw std::invalid_argument("expected boolean");
     c.flash = j.value("flash", false);
+    if (j.contains("hip_argmax") && !j.at("hip_argmax").is_boolean())
+        throw std::invalid_argument("expected boolean");
+    c.hip_argmax = j.value("hip_argmax", false);
     c.validate();
     return c;
 }
@@ -158,7 +161,9 @@ Json Runner::metadata() const {
               {"kv_bytes_per_token", backend_.kv_bytes_per_token()},
               {"weights_bytes", backend_.weights_bytes()},
               {"vocab_size", backend_.vocab_size()},
-              {"argmax", use_simd() ? "avx2" : "scalar"},
+              {"argmax", l.hip_argmax ? "hip"
+                         : use_simd() ? "avx2"
+                                      : "scalar"},
               {"calibration_ms", calibration_ms_}};
     if (profile_)
         j["profile"] = *profile_;
@@ -168,6 +173,9 @@ Json Runner::run(const Task& task, Control ctl) {
     const auto start = Clock::now();
     ctl.deadline = std::min(ctl.deadline, start + std::chrono::milliseconds(task.timeout_ms));
     ctl.check();
+    if (backend_.limits().hip_argmax &&
+        (draft_ || task.mode == "tree" || (task.mode == "fixed" && task.k > 8)))
+        throw std::invalid_argument("hip_argmax accepts only linear n-gram with k <= 8 or baseline");
     Result result;
     if (task.mode == "baseline")
         result = baseline(backend_, task.request, ctl);

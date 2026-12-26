@@ -21,6 +21,7 @@ build/release/aspec --mode tree --k 4 --width 3 --prompt 'The color is red. The 
 |`--sequences`|4，允许 1 到 16，树宽不得超过此值|
 |`--threads`|6，范围 1 到 256。CPU 示例配置指定 8，HIP 示例指定 4|
 |`--gpu-layers`|0，允许 0 到 1024，非零要求对应后端。99 表示请求尽可能多的层，实际以运行时日志为准|
+|`--hip-argmax`|默认关闭。仅供 HIP 单序列全层卸载，非 Flash，普通或线性历史草稿 K≤8，见 [hip-top1.json](../configs/hip-top1.json)。JSON 字段为 `hip_argmax`。每批至多 9 个预测，`runtime.argmax` 为 `hip`。|
 |`--flash`|默认关闭。仅用于数值对照，开发阶段出现过稳定性问题|
 |`--draft-model`、`--dflash2`|二者互斥，省略时按历史查找。独立辅助只支持单路径|
 |`--calibrate`|进程启动时预先标定四种动作。硬件策略也能在首次请求时触发，要求 context≥32、batch≥9|

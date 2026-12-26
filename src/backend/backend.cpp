@@ -21,6 +21,8 @@ void Limits::validate() const {
         sequences < 1 || sequences > 16 || threads < 1 || threads > 256 || gpu_layers < 0 ||
         gpu_layers > 1024)
         throw std::invalid_argument("invalid context/batch/sequences/threads/gpu_layers");
+    if (hip_argmax && (sequences != 1 || !gpu_layers || flash))
+        throw std::invalid_argument("hip_argmax requires a single sequence, GPU and non-Flash mode");
 }
 Counters Counters::operator-(const Counters& b) const {
     return {calls - b.calls, rows - b.rows, returned - b.returned, forward_ms - b.forward_ms,

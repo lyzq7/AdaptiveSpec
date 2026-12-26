@@ -27,7 +27,8 @@ Args parse(int argc, char** argv) {
             args.replaying = true;
         else if (key == "--calibrate")
             args.calibrate = true;
-        else if (key == "--trace" || key == "--flash" || key == "--scan" || key == "--no-gate")
+        else if (key == "--trace" || key == "--flash" || key == "--scan" || key == "--hip-argmax" ||
+                 key == "--no-gate")
             options.emplace_back(key, "");
         else if (key == "--help") {
             std::cout
@@ -35,7 +36,7 @@ Args parse(int argc, char** argv) {
                    "--prompt TEXT [--mode "
                    "baseline|fixed|acceptance|cost|hardware|tree]\n"
                    "  --max-tokens N --k N --width N --threads N --context N --batch N --sequences N "
-                   "--gpu-layers N --timeout-ms N\n"
+                   "--gpu-layers N --hip-argmax --timeout-ms N\n"
                    "  --trace --stream --flash --scan --no-gate --calibrate --jsonl (stdin) --replay "
                    "(stdin)\n";
             std::exit(0);
@@ -71,6 +72,8 @@ Args parse(int argc, char** argv) {
             args.task["gate"] = false;
         else if (key == "--scan")
             args.task["indexed"] = false;
+        else if (key == "--hip-argmax")
+            args.limits["hip_argmax"] = true;
         else if (key == "--flash")
             args.limits["flash"] = true;
         else if (key == "--mode" || key == "--prompt")
@@ -99,6 +102,8 @@ int main(int argc, char** argv) {
         if (!args.replaying) {
             auto c = parse_limits(args.limits);
             const auto start = Clock::now();
+            if (c.hip_argmax && (!args.draft_path.empty() || !args.dflash_path.empty()))
+                throw std::invalid_argument("hip_argmax cannot be combined with learned drafts");
             backend = load_model(args.model, c);
             if (!args.draft_path.empty() && !args.dflash_path.empty())
                 throw std::invalid_argument("choose one draft model");

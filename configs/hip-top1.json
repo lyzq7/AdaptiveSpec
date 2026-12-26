@@ -1,0 +1,5 @@
+{
+  "model": "models/Qwen3-0.6B-Q8_0.gguf",
+  "limits": {"threads":4, "context":2048, "batch":256, "sequences":1, "gpu_layers":99, "flash":false, "hip_argmax":true},
+  "request": {"mode":"hardware", "max_tokens":48, "timeout_ms":60000}
+}

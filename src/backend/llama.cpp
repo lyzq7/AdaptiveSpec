@@ -5,6 +5,8 @@
 #include "adaptivespec/backend.hpp"
 
 #include "native.hpp"
+#include "top1.hpp"
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdio>
@@ -39,6 +41,8 @@ class Llama final : public Backend {
     std::unique_ptr<llama_model, decltype(&llama_model_free)> model_{nullptr, llama_model_free};
     const llama_vocab* vocab_{};
     Control current_;
+    SamplerPtr sampler_{nullptr, llama_sampler_free};
+    llama_sampler_seq_config sampling_{};
     std::unique_ptr<llama_context, decltype(&llama_free)> ctx_{nullptr, llama_free};
     std::unique_ptr<llama_batch_ext, decltype(&llama_batch_ext_free)> batch_{nullptr,
                                                                              llama_batch_ext_free};
@@ -93,6 +97,16 @@ class Llama final : public Backend {
         p.flash_attn_type = c.flash ? LLAMA_FLASH_ATTN_TYPE_ENABLED : LLAMA_FLASH_ATTN_TYPE_DISABLED;
         p.offload_kqv = c.gpu_layers > 0;
         p.no_perf = true;
+        if (c.hip_argmax) {
+            if (c.gpu_layers <= llama_model_n_layer(m))
+                throw std::invalid_argument("hip_argmax requires output projection on GPU");
+            sampler_ = hip_top1_chain();
+            sampling_ = {0, sampler_.get()};
+            p.samplers = &sampling_;
+            p.n_samplers = 1;
+            // 只限制需要返回的预测行，不影响长 prompt 的分块大小。
+            p.n_outputs_max = p.n_outputs_max_per_seq = std::min(9, c.batch);
+        }
         ctx_.reset(llama_init_from_model(m, p));
         require(ctx_ && memory(), "failed to allocate context");
         require(llama_n_ctx(ctx_.get()) >= static_cast<uint32_t>(c.context) &&
@@ -178,6 +192,8 @@ class Llama final : public Backend {
         // 第 27、96、97、130 讲。历史 S，新行 M。逻辑注意力分数 [H,M,S+M]；
         // 每个 query 只读与它同一路径且位置不更晚的 K/V。多序列通过掩码共享树祖先。
         // 唯一的 process 在填表循环之外。n_ubatch >= M，绝不循环逐 token 验证。
+        if (sampler_ && std::ranges::count_if(rows, [](const Row& r) { return r.output; }) > 9)
+            throw std::invalid_argument("hip_argmax allows at most 9 predictions per batch");
         auto* b = batch_.get();
         llama_batch_ext_clear(b);
         for (auto row : rows) {
@@ -203,6 +219,15 @@ class Llama final : public Backend {
         out.reserve(rows.size());
         for (size_t i = 0; i < rows.size(); ++i)
             if (rows[i].output) {
+                if (sampler_) {
+                    const int row = static_cast<int>(i);
+                    const Token id = llama_get_sampled_token_ith(ctx_.get(), row);
+                    require(id >= 0 && id < vocab_size(), "missing or invalid device argmax");
+                    require(llama_get_sampled_logits_count_ith(ctx_.get(), row) == 0,
+                            "unexpected logits transfer");
+                    out.push_back(id);
+                    continue;
+                }
                 const auto* p = llama_get_logits_ith(ctx_.get(), static_cast<int>(i));
                 require(p, "missing logits");
                 out.push_back(greedy({p, static_cast<size_t>(vocab_size())}));

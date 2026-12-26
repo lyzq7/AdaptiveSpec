@@ -17,6 +17,22 @@ TEST(Runtime, InputValidation) {
     EXPECT_EQ(error_report(std::runtime_error("x"))["error"], "engine");
     EXPECT_EQ(error_report(std::invalid_argument("x"))["error"], "invalid");
 }
+TEST(Runtime, DeviceSamplerBounds) {
+    Json limits = {{"sequences", 1}, {"gpu_layers", 99}, {"hip_argmax", true}};
+    for (const auto& bad : {Json{{"hip_argmax", 1}}, Json{{"flash", true}}, Json{{"gpu_layers", 0}},
+                            Json{{"sequences", 2}}}) {
+        auto j = limits;
+        j.update(bad);
+        EXPECT_THROW(parse_limits(j), std::invalid_argument);
+    }
+    Fake target(parse_limits(limits));
+    Runner runner(target);
+    EXPECT_EQ(runner.metadata()["argmax"], "hip");
+    EXPECT_THROW(runner.run(parse_task({{"prompt", "x"}, {"mode", "fixed"}, {"k", 9}})),
+                 std::invalid_argument);
+    EXPECT_THROW(runner.run(parse_task({{"prompt", "x"}, {"mode", "tree"}})), std::invalid_argument);
+    EXPECT_EQ(target.stats().calls, 0);
+}
 TEST(Runtime, RoundTrip) {
     Fake b;
     Runner runner(b);

@@ -39,6 +39,19 @@ flowchart LR
 
 [hip.cpp](../benchmarks/hip.cpp) 单独检查数值、页锁定主机内存拷贝、流同步与 graph 启动。直接启动和图回放必须在同一流上清零、计数、读回。该图测试不等同于捕获完整推理序列。面试追问可以从为什么设备时间与墙钟不一致展开，检查预热、事件位置、同步点、不同流间依赖和计时中的数据搬运。
 
+## 只回传贪心 ID 的独立实验
+
+完整验证需要每个候选位置的预测，却不一定需要把每个位置的整行 logits 都搬到主机。单行词表有 151936 个 FP32，9 行需要 $9\times151936\times4=5469696$ 字节。若使用无状态贪心，9 个 int32 的有效载荷只有 36 字节。投影矩阵的计算量保持不变。实际总线还要承载元数据和同步，不能从字节比例推导时延比例。
+
+[hip_top1_chain](../src/backend/top1.hpp) 通过已锁定的 llama_sampler_i 注册后端回调。`ggml_argmax` 依赖原 logits，设 `d->logits = nullptr` 只移除采样器的整行输出。若保留它，上游仍会执行整行回传。链由 `Llama` 持有到 context 释放后。每行 ID 通过 `llama_get_sampled_token_ith` 取回，另检查采样器返回的 logits 数确为零。`sample_ms` 在这条路径只计主机读取 ID 的区间，设备归约属于前向。比较两种实现要看完整时延。
+
+[aspec_top1](../src/gpu/top1.cuh) 对每行启动 1024 个线程。每个线程按步长扫描，再做两级 wave32 归约。比较键为分数优先、并列选小 ID。例如第 31、32 列同为 9，后者在更小的 lane 中。只比较分数会让 lane 编号决定胜者。NaN 传播为无效标志，正无穷和全负无穷也会报错。单测通过随机行、跨 wave 并列、尾部和非有限数，并与主机端逐项核对。该选项只接受单序列、非 Flash、全层卸载，支持普通贪心与 K≤8 的线性历史草稿。
+
+```bash
+scripts/test.sh hip -R 'top1|kernels'
+(source scripts/rocm-env.sh && build/hip/aspec --config configs/hip-top1.json --mode fixed --k 8 --prompt 'one two three one two three one two' --trace)
+```
+
 ## 在本机验证
 
 `print scores` 查看借用的分数行。GDB 中 `info functions avx2` 找到专门路径。再次启动前在 shell 里设置 `ASPEC_SCALAR=1` 作参考。GDB 在这里检查主机代码，HIP 核用独立数值对照和设备事件验证。

@@ -34,6 +34,7 @@ struct Limits {
     int threads = 6;
     int gpu_layers = 0;
     bool flash = false;
+    bool hip_argmax = false; // 实验性设备端贪心，单序列、非 Flash，每步至多 9 个输出。
     void validate() const;
 };
 struct Counters {

@@ -6,6 +6,7 @@
 #define ASPEC_STANDALONE
 #include "../src/gpu/masked_softmax.cuh"
 #include "../src/gpu/stable_q8.cuh"
+#include "../src/gpu/top1.cuh"
 #include <algorithm>
 #include <chrono>
 #include <iomanip>
@@ -141,6 +142,51 @@ void copies(hipStream_t s) {
             if (h.p[i] != float(i))
                 throw std::runtime_error("copy mismatch");
     }
+}
+void top1(hipStream_t s, std::mt19937& rng) {
+    // 第一行是随机数，第二至五行验证并列与尾部，第六到八行覆盖 NaN、+Inf、全 -Inf。
+    // 取另一行保留正常分数和若干 -Inf，屏蔽项不应当中选。
+    constexpr int m = 9;
+    size_t tested = 0;
+    for (int n : {1, 7, 31, 32, 33, 1023, 1024, 1025, 4093, 151936}) {
+        std::vector<float> x(n * m);
+        std::vector<int32_t> ref(m), actual(m);
+        Buffer<float> logits(x.size());
+        Buffer<int32_t> ids(m);
+        auto loop = [&] { aspec_top1<<<m, 1024, 0, s>>>(logits.p, ids.p, n); };
+        for (int trial = 0; trial < 8; ++trial) {
+            for (auto& v : x)
+                v = float(int(rng() % 8192) - 4096);
+            for (int i = 0; i < m; ++i) {
+                auto* row = x.data() + n * i;
+                if (i == 1 || i == 2 || i == 3) {
+                    int first = i == 1 ? 31 : i == 2 ? 1023 : 0;
+                    row[std::min(first, n - 1)] = row[std::min(first + 1, n - 1)] = 1e5f;
+                } else if (i == 4)
+                    row[n - 1] = 1e6f;
+                else if (i == 5)
+                    row[rng() % n] = NAN;
+                else if (i == 6)
+                    row[n / 2] = INFINITY;
+                else if (i == 7)
+                    std::fill_n(row, n, -INFINITY);
+                else if (i == 8)
+                    std::fill_n(row, n / 2, -INFINITY);
+                const auto* best = std::max_element(row, row + n);
+                ref[i] = i >= 5 && i <= 7 ? -1 : int(best - row);
+            }
+            logits.load(x.data());
+            loop();
+            check(hipStreamSynchronize(s));
+            ids.read(actual.data());
+            if (actual != ref)
+                throw std::runtime_error("HIP top1 tie or exceptional value");
+            tested += m;
+        }
+        if (n == 151936)
+            measure("top1", s, n, m, 1, 100, 1, logits.bytes, 0., loop);
+    }
+    std::cerr << "top1 reference rows=" << tested << '\n';
 }
 void projections(hipStream_t s, std::mt19937& rng) {
     constexpr int n = 2051, d = 1024;
@@ -299,6 +345,7 @@ int main() {
         softmax<__half>(stream.s, rng);
         copies(stream.s);
         commands(stream.s);
+        top1(stream.s, rng);
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

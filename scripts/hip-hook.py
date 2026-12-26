@@ -1,4 +1,4 @@
-"""仅向固定 SHA 的三个下载文件加 HIP 分派点。未识别的修改一律中止。"""
+"""仅向固定 SHA 的四个下载文件加 HIP 分派点。未识别的修改一律中止。"""
 
 import hashlib
 import tarfile
@@ -113,3 +113,28 @@ if not link.is_symlink():
     link.symlink_to(masked)
 if link.resolve() != masked:
     raise ValueError("unexpected softmax include")
+
+# 只有本项目标记为 aspec_top1 的张量使用固定并列规则，其余 GGML_OP_ARGMAX 走原路径。
+sig = "void ggml_cuda_argmax(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {"
+patch(
+    "argmax.cu",
+    "0992cbbe004a370d4f699b2144e7f673b594182657cf813053bad900cda14937",
+    [
+        (
+            sig,
+            '#ifdef GGML_USE_HIP\n#include "aspec_top1.cuh"\n#endif\n'
+            + sig
+            + """
+#ifdef GGML_USE_HIP
+    if (aspec_select_top1(ctx, dst)) return;
+#endif
+""",
+        ),
+    ],
+)
+link = SRC / "aspec_top1.cuh"
+impl = ROOT / "src/gpu/top1.cuh"
+if not link.is_symlink():
+    link.symlink_to(impl)
+if link.resolve() != impl:
+    raise ValueError("unexpected top1 include")
