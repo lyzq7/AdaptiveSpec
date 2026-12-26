@@ -42,6 +42,12 @@ Windows 资源管理器也能用 `\\wsl.localhost\Ubuntu\home` 浏览。CMake、
 .\scripts\wsl.ps1 'python3 scripts/lab.py 10 --run'
 ```
 
+在本机确认工作区能连接 Ubuntu 并打开 `verify.cpp`。首次打开时，VS Code 显示“受限模式”。此时仍可浏览源码，F5 和工作区任务可能被禁用。请先检查仓库，只有在确认信任来源时才通过顶部的“管理”选择信任当前工作区，不要扩大到主目录或所有项目。无需更改全局安全策略。若保持受限模式，请在独立 PowerShell 窗口运行以下命令。这个入口不依赖 VS Code 扩展。
+
+```powershell
+.\scripts\wsl.ps1 'python3 scripts/lab.py 10 --gdb'
+```
+
 - 左下角应指向 WSL 的 Ubuntu。打开 [00 学习路线](00-learning-roadmap.md)，用 Ctrl+Shift+V 预览 Markdown。源码、测试与命令在同一工作区。
 - Ctrl+Shift+B 在 Linux 中执行 Debug 构建。任务“运行讲义测试”和“在讲义断点停下”可选 00 到 20，启动前会增量构建。`scripts/lab.py` 与文档检查共用同一份命令提取逻辑，限定 Debug 测试程序、符号和过滤器。任务通过进程参数调用，无需 shell 拼接或调试扩展。
 - “运行和调试”还提供四个 `cppdbg` 配置，使用 Linux 的 `/usr/bin/gdb`。它们对应 00 独立贪心、10 首次拒绝、11 回滚重建和 12 调度恢复。图形调试需要 Ubuntu 侧的 Microsoft C/C++ 扩展。每个配置预先指定讲义断点，F5 运行，F10 单步，Shift+F5 停止。若只做本机终端练习，可始终使用 `python3 scripts/lab.py 10 --gdb`。
