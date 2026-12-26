@@ -41,3 +41,6 @@ results/checks/hip-all.txt 三套通过（含 1.7B DFlash2），stable-hip-fa0.j
 results/checks/batch-failure.txt 保留 CPU 首次受限合批第六项的首个偏差；shift-cpu-native.csv 显示 15 组物理平移有 8 组整行变化。单改点积/归一化仍有 9/6 组。补齐两处 FP64 累加后 shift-both.csv 为 0。GPU 原始稳定路径平移 13 组微差，补齐 PV 与 masked softmax 后消失。results/checks/{cpu-full,hip-precise}-logits.csv 各 486 组全词表逐值比较相等。CPU post-reduction.txt 六套全过；已将数字探针加入 CTest。results/micro/batch-{cpu,hip}.jsonl 各四种调度、四轮、八请求，所有 ID 一致；121→40 次前向，CPU 4069→4095 ms，HIP 937→751 ms（HIP 为升级平移核之前的实测，需复测）。连续合批是独立研究入口，HTTP 仍是单工作线程。
 开发用 results/ablation/{cpu,hip} 共 432 请求全部正确，288 条自适应日志已回放。筛选相对不筛选的改善不足 1%，仅作为探索依据。固定默认筛选开启，CPU 8 线程，HIP 4 线程 + 99 层上限，非 Flash，4096 上下文，batch=256，贪心最大 48。开始七模式、五轮同机交错比较，留出集与扩展集均未用于选择策略。
 HIP 增补两个 mask 精度的独立参考后，results/checks/hip-precise.txt 五套全过，含 486 组真模型全词表、三类草稿与 196 条内核微测。当前冻结后运行目录 results/final/{cpu,hip}，未完成测量不作为最终结论。
+
+## 第一份冻结结果与讲义
+GPU 在 3fdacf8 的未改测量代码上完成 1680 条记录、零 ID/停止原因差异，720 条策略回放全部一致。results/final/hip/manifest.json 记录二进制校验和与标定，summary.json 测得基线 147.89、硬件策略 165.30、接受率策略 165.78 token/s。硬件策略按总时间 1.1177×，留出集 1.1399×。CPU 已以同一提交和同一语料哈希启动。学习文档 00–11 已写，依次覆盖执行架构、张量、贪心、历史查找、批验、回滚，示例将在 Debug 阶段核对。
