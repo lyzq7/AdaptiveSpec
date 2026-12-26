@@ -18,15 +18,22 @@ struct Config {
     std::string model;
     Limits limits;
     int port, queue, max_output, body_bytes;
+    bool calibrate;
 };
 Config configure(int argc, char** argv) {
     std::string path = "configs/server.json";
     int port = -1;
+    bool calibrate = false;
     for (int i = 1; i < argc; ++i) {
         const std::string flag = argv[i];
         if (flag == "--help") {
-            std::cout << "aspec_server [--config configs/server.json] [--port 0..65535]\n";
+            std::cout
+                << "aspec_server [--config configs/server.json] [--port 0..65535] [--calibrate]\n";
             std::exit(0);
+        }
+        if (flag == "--calibrate") {
+            calibrate = true;
+            continue;
         }
         if (++i == argc)
             throw std::invalid_argument("missing option value");
@@ -42,9 +49,13 @@ Config configure(int argc, char** argv) {
     for (auto& [k, v] : j.items())
         if (!allowed.contains(k))
             throw std::invalid_argument("unknown server key");
-    Config cfg{j.at("model").get<std::string>(),       parse_limits(j.at("limits")),
-               integer(j, "port", 8080, 0, 65535),     integer(j, "queue", 4, 1, 8),
-               integer(j, "max_output", 256, 1, 4096), integer(j, "body_bytes", 32768, 256, 1048576)};
+    Config cfg{j.at("model").get<std::string>(),
+               parse_limits(j.at("limits")),
+               integer(j, "port", 8080, 0, 65535),
+               integer(j, "queue", 4, 1, 8),
+               integer(j, "max_output", 256, 1, 4096),
+               integer(j, "body_bytes", 32768, 256, 1048576),
+               calibrate};
     if (port != -1)
         cfg.port = port;
     if (cfg.max_output > cfg.limits.context)
@@ -174,6 +185,10 @@ int main(int argc, char** argv) {
         auto cfg = configure(argc, argv);
         auto backend = load_model(cfg.model, cfg.limits);
         Runner runner(*backend);
+        // 可选地把硬件标定移到开放端口之前。此时 Runner 尚未借给调度线程。
+        // 否则第一条 hardware 请求会独占整个测量过程，后面的短请求也要等待。
+        if (cfg.calibrate)
+            runner.profile();
         const auto meta = runner.metadata();
         Dispatcher dispatch(runner, cfg.queue);
         httplib::Server app;

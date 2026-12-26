@@ -20,14 +20,19 @@ from workloads import MODES, divergence
 
 
 class LocalServer:
-    def __init__(self, build):
+    def __init__(self, build, calibrate):
+        self.calibrate = calibrate
         self.events = []
         self.started = queue.Queue()
         self.build = build
 
     def __enter__(self):
+        command = [self.build / "aspec_server", "--port", "0"]
+        if self.calibrate:
+            command.append("--calibrate")
+        start = time.perf_counter()
         self.proc = subprocess.Popen(
-            [self.build / "aspec_server", "--port", "0"],
+            command,
             cwd=ROOT,
             stderr=subprocess.PIPE,
             stdout=subprocess.DEVNULL,
@@ -52,6 +57,13 @@ class LocalServer:
             result = self.started.get(timeout=30)
             if not result or result["address"] != "127.0.0.1":
                 raise RuntimeError(self.events[-3:])
+            self.startup_ms = (time.perf_counter() - start) * 1000
+            self.initial_ms = result["device"]["calibration_ms"]
+            check(
+                (self.initial_ms > 0) == self.calibrate
+                and ("profile" in result["device"]) == self.calibrate,
+                result,
+            )
             self.port = result["port"]
             self.until(lambda: self.call("GET", "/health")[0] == 200)
         except BaseException:
@@ -197,6 +209,9 @@ def stress(srv, pool, count, build):
             "wall_ms": ms,
             "queue_ms": r["queue_ms"],
             "service_ms": r["service_ms"],
+            "calibration_ms": r["runtime"]["calibration_ms"],
+            "request_ms": r["metrics"]["request_ms"],
+            "latency_ms": r["metrics"]["latency_ms"],
             "ids": r["ids"],
             "stop": r["stop"],
             "serial": r["serial"],
@@ -207,6 +222,17 @@ def stress(srv, pool, count, build):
     for offset in range(0, count, 4):
         seen.extend(pool.map(one, range(offset, min(count, offset + 4))))
     check(len({r["serial"] for r in seen}) == count, "duplicate serial")
+    # 同一实例最多标定一次，数值随实例保留，不能把每个响应的值重复相加。
+    times = {r["calibration_ms"] for r in seen if r["calibration_ms"] > 0}
+    if srv.calibrate:
+        check(all(r["calibration_ms"] == srv.initial_ms for r in seen), times)
+    else:
+        ordered = sorted(seen, key=lambda r: r["serial"])
+        ready = False
+        for record in ordered:
+            ready |= record["variant"] == "hardware"
+            check((record["calibration_ms"] > 0) == ready, record["index"])
+    check(len(times) <= 1, times)
     return seen
 
 
@@ -214,9 +240,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", type=Path, default=ROOT / "build/release")
     ap.add_argument("--count", type=int, default=28)
+    ap.add_argument("--calibrate", action="store_true", help="profile before listening")
+    ap.add_argument("--out", type=Path, help="result stem (new .json and .jsonl files)")
     args = ap.parse_args()
+    if not 1 <= args.count <= 100000:
+        ap.error("--count must be 1..100000")
+    if args.out and any(
+        Path(str(args.out) + ext).exists() for ext in (".json", ".jsonl")
+    ):
+        ap.error("--out exists")
     build = args.build.resolve()
-    with LocalServer(build) as srv, futures.ThreadPoolExecutor(8) as pool:
+    with (
+        LocalServer(build, args.calibrate) as srv,
+        futures.ThreadPoolExecutor(8) as pool,
+    ):
         protocol(srv)
         saturation(srv, pool)
         rows = stress(srv, pool, args.count, build)
@@ -243,19 +280,23 @@ def main():
     )
     result = {
         "parallel_clients": 4,
+        "startup_ms": srv.startup_ms,
+        "initial_calibration_ms": srv.initial_ms,
+        "precalibrated": args.calibrate,
         "checked": len(rows),
         "p50_ms": statistics.median(x["wall_ms"] for x in rows),
         "metrics": metrics,
     }
     print(json.dumps(result))
-    dest = ROOT / "results/service"
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / f"{build.name}.json").write_text(
-        json.dumps(dict(result, requests=rows), indent=2) + "\n"
-    )
-    (dest / f"{build.name}.jsonl").write_text(
-        "".join(json.dumps(r) + "\n" for r in srv.events)
-    )
+    label = build.name + ("-precalibrated" if args.calibrate else "")
+    stem = args.out or ROOT / "results/service" / label
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    for ending, body in [
+        (".json", json.dumps(dict(result, requests=rows), indent=2) + "\n"),
+        (".jsonl", "".join(json.dumps(r) + "\n" for r in srv.events)),
+    ]:
+        with Path(str(stem) + ending).open("x" if args.out else "w") as report:
+            report.write(body)
 
 
 if __name__ == "__main__":

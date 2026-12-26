@@ -105,7 +105,7 @@ curl -sS http://127.0.0.1:8080/health
 curl -sS -H 'Content-Type: application/json' -d '{"id":"sample","prompt":"Hello","max_tokens":8}' http://127.0.0.1:8080/generate
 ```
 
-只监听 `127.0.0.1`。HTTP 有界 FIFO、一个模型工作线程。独立 `batch_bench` 才执行真实的多请求混合前向与精确前缀复用。完整取消、超时、错误码和资源上限见 [API](docs/API.md)。
+只监听 `127.0.0.1`。计划使用硬件感知时可给服务加 `--calibrate`，在开放端口前完成一次性标定。HTTP 有界 FIFO、一个模型工作线程。独立 `batch_bench` 才执行真实的多请求混合前向与精确前缀复用。完整取消、超时、错误码和资源上限见 [API](docs/API.md)。
 
 ## 后续阅读
 

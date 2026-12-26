@@ -90,6 +90,8 @@ trace 版本 2 每轮包含 `context, remaining, free_ratio, requested, reason, 
 build/release/aspec_server --config configs/server.json --port 8080
 ```
 
+计划使用硬件策略时，可将命令改为 `build/release/aspec_server --config configs/server.json --port 8080 --calibrate`。该开关在创建调度线程和开放监听前标定，启动事件的 `device.calibration_ms` 与 `device.profile` 可用于核对。默认仍由第一笔 hardware 请求触发，标定会占用该请求的超时预算，也可能使同批次的其他请求排队。每次响应中的 `runtime.calibration_ms` 是实例累计一次的标定记录，不能跨请求累加。程序运行期间切换策略不会重新标定。
+
 在另一个本机终端运行以下命令。端口 0 让系统选取空闲端口，`listening` 事件给出实际端口。默认 [服务配置](../configs/server.json) 允许等待 4 个、运行 1 个，限制单请求 256 个输出项、32768 字节正文。配置范围分别为 1–8、1–4096 且不超过 context、256–1048576。连接池和模型队列分别有上限。
 
 ```bash
