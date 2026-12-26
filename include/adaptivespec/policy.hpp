@@ -8,6 +8,7 @@ namespace aspec {
 struct Round {
     int context{}, remaining{}, requested{}, proposed{}, rows{}, match{}, accepted{}, emitted{};
     double draft_ms{}, verify_ms{}, rollback_ms{}, wall_ms{}, free_ratio{};
+    int candidate{}; // 草稿器提供的长度；经收益筛选后实际送入的长度是 proposed
     bool rejected{};
     std::string reason;
 };
@@ -23,6 +24,7 @@ class Policy {
   public:
     virtual ~Policy() = default;
     virtual Decision decide(Situation s) = 0;
+    virtual int limit(const Round& candidate) const { return candidate.candidate; }
     virtual void observe(const Round&) {}
 };
 class Fixed final : public Policy {

@@ -73,6 +73,7 @@ class Backend {
     virtual bool truncate(int pos, int seq = 0) = 0;
     virtual void copy(int src, int dst) = 0;
     virtual void keep(int seq) = 0;
+    virtual double device_free_ratio() const { return -1.; }
     virtual uint64_t weights_bytes() const { return 0; }
     virtual uint64_t kv_bytes_per_token() const { return 0; }
     const Limits& limits() const { return limits_; }

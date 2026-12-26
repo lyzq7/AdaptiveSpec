@@ -19,6 +19,7 @@ struct Tuning {
     int explore_every = 13;
     int cooldown = 5;
     double hysteresis = 0.07;
+    bool gate = true;
 };
 // 一个请求一个策略实例，观测发生在提交后，决策只能看到过去的样本。
 // 第 70、72、96、130、131 讲。每个动作保存最近 12 轮的总时长和有效产出，
@@ -28,6 +29,7 @@ class Adaptive final : public Policy {
     Adaptive(Strategy strategy, Profile profile = {}, Tuning tuning = {});
     Decision decide(Situation s) override;
     void observe(const Round& r) override;
+    int limit(const Round& candidate) const override;
 
   private:
     struct Window {
@@ -40,6 +42,10 @@ class Adaptive final : public Policy {
         double cost() const;
     };
     std::array<Window, 4> windows_;
+    struct Evidence {
+        double hits = 0, misses = 0;
+    };
+    std::array<Evidence, 4> evidence_{};
     Strategy strategy_;
     Profile profile_;
     Tuning tuning_;

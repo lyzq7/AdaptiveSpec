@@ -1,5 +1,6 @@
 #include "../fake.hpp"
 #include "adaptivespec/adaptive.hpp"
+#include <cmath>
 #include <gtest/gtest.h>
 #include <set>
 using namespace aspec;
@@ -91,4 +92,38 @@ TEST(Policy, Calibration) {
     b.allow_rm = false;
     EXPECT_THROW(calibrate(b, 1), std::runtime_error);
     EXPECT_EQ(b.past(), 0);
+}
+TEST(Policy, CandidateValueUsesConditionalPrefix) {
+    const Profile p{16, 512, 6, 0, {10, 14, 19, 27}, {13, 21, 38, 55}};
+    Adaptive policy(Strategy::Hardware, p);
+    Round r = sample(8, 0, 27);
+    r.candidate = 8;
+    r.context = 16;
+    EXPECT_EQ(policy.limit(r), 8);
+    r.match = 8;
+    EXPECT_EQ(policy.limit(r), 8);
+    r.match = 2;
+    EXPECT_EQ(policy.limit(r), 2);
+    r.rejected = true;
+    for (int i = 0; i < 10; i++)
+        policy.observe(r);
+    EXPECT_EQ(policy.limit(r), 0);
+    r.reason = "recover";
+    EXPECT_EQ(policy.limit(r), 2);
+    r.reason = "calibrated";
+    r.match = 8;
+    EXPECT_EQ(policy.limit(r), 8);
+    Tuning no_gate;
+    no_gate.gate = false;
+    EXPECT_EQ(Adaptive(Strategy::Hardware, p, no_gate).limit(r), 8);
+    r.wall_ms = INFINITY;
+    EXPECT_THROW(policy.observe(r), std::invalid_argument);
+}
+TEST(Policy, MemoryLimitAlsoAppliesDuringExploration) {
+    Adaptive p(Strategy::Hardware, test_profile());
+    for (int i = 0; i < 80; i++) {
+        auto d = p.decide({16, 100, .1});
+        ASSERT_LE(d.k, 2);
+        p.observe(sample(d.k, d.k, 10));
+    }
 }

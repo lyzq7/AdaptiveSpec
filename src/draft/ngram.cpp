@@ -75,9 +75,9 @@ Choices NGram::propose(View h, int k, int width, const Control& ctl) {
         // 因此冲突只影响速度。扩容时利用已有历史重建链表，摊还 O(1) 插入。
         // 数组每项只占四字节。以 32768 个随机 ID 为例，无需上万次节点分配。
         if (n > heads_.size()) {
-            const auto cap = std::max<size_t>(64, std::bit_ceil(n));
-            previous_.resize(cap);
-            heads_.assign(cap, 0);
+            const auto bucket_count = std::max<size_t>(64, std::bit_ceil(n));
+            previous_.resize(bucket_count);
+            heads_.assign(bucket_count, 0);
             next_end_ = 2;
         }
         auto bucket = [&](size_t end) {

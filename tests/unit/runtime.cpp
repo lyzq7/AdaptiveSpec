@@ -32,3 +32,16 @@ TEST(Runtime, RoundTrip) {
         EXPECT_THROW(replay(j), std::invalid_argument);
     }
 }
+TEST(Runtime, RejectCorruptTrace) {
+    Fake b;
+    Runner r(b);
+    EXPECT_THROW(parse_limits({{"flash", 0}}), std::invalid_argument);
+    EXPECT_THROW(parse_task({{"prompt", "a"}, {"trace", 0}}), std::invalid_argument);
+    auto j = r.run(parse_task({{"mode", "hardware"}, {"prompt", "abcd"}, {"trace", true}}));
+    for (auto key :
+         {"candidate", "remaining", "emitted", "accepted", "rows", "free_ratio", "draft_ms"}) {
+        auto bad = j;
+        bad["trace"][0][key] = -20;
+        EXPECT_THROW(replay(bad), std::invalid_argument) << key;
+    }
+}

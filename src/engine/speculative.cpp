@@ -37,8 +37,12 @@ Result speculative(Backend& b, const Request& req, DraftGenerator& draft, Policy
         Round r;
         r.context = static_cast<int>(cache.committed());
         r.remaining = run.left();
-        if (trace.size() % 16 == 0)
+        if (trace.size() % 16 == 0) {
             pressure = memory_fraction();
+            const double device = b.device_free_ratio();
+            if (device >= 0)
+                pressure = pressure < 0 ? device : std::min(pressure, device);
+        }
         r.free_ratio = pressure;
         auto action = policy.decide({r.context, r.remaining, r.free_ratio});
         if (action.k < 0 || action.k > 64)
@@ -61,6 +65,15 @@ Result speculative(Backend& b, const Request& req, DraftGenerator& draft, Policy
         for (const auto& c : choices)
             if (c.ids.size() > static_cast<size_t>(k))
                 throw std::logic_error("draft exceeds request");
+        if (choices.size() == 1) {
+            // 决策 K 是上限。仅用当前草稿的历史匹配证据缩短候选，不读取未来 logits。
+            r.match = choices.front().match;
+            r.candidate = static_cast<int>(choices.front().ids.size());
+            const int selected = policy.limit(r);
+            if (selected < 0 || selected > r.candidate)
+                throw std::logic_error("invalid policy cap");
+            choices.front().ids.resize(selected);
+        }
         auto t = Clock::now();
         Verdict v;
         size_t winner = 0;
@@ -87,6 +100,8 @@ Result speculative(Backend& b, const Request& req, DraftGenerator& draft, Policy
             t = Clock::now();
         }
         r.proposed = choices.empty() ? 0 : static_cast<int>(choices[winner].ids.size());
+        if (choices.size() > 1)
+            r.candidate = r.proposed;
         r.match = choices.empty() ? 0 : choices[winner].match;
         cache.settle(v.accepted, v.next, ctl);
         r.rollback_ms = elapsed_ms(t);

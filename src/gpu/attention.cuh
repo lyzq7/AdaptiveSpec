@@ -31,6 +31,7 @@ static __global__ void aspec_attention_dot(AspecTensor w, AspecTensor x, AspecTe
         *reinterpret_cast<float*>(y.ptr + row * y.b0 + token * y.b1 + head * y.b2) = sum;
 }
 
+#ifndef ASPEC_STANDALONE
 static bool aspec_attention(ggml_backend_cuda_context& ctx, const ggml_tensor* w, const ggml_tensor* x,
                             ggml_tensor* y) {
     static const bool skip = std::getenv("ASPEC_HIP_Q8_ONLY") != nullptr;
@@ -46,3 +47,4 @@ static bool aspec_attention(ggml_backend_cuda_context& ctx, const ggml_tensor* w
         info(w), info(x), info(y), w->ne[0], w->ne[1], x->ne[2] / w->ne[2]);
     return true;
 }
+#endif

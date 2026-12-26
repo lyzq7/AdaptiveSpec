@@ -13,6 +13,7 @@ struct Task {
     int width = 3;
     int timeout_ms = 60000;
     bool indexed = true;
+    bool gate = true;
     bool trace = false;
 };
 Task parse_task(const Json& data);

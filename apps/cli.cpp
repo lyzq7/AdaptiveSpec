@@ -23,7 +23,7 @@ Args parse(int argc, char** argv) {
             args.replaying = true;
         else if (key == "--calibrate")
             args.calibrate = true;
-        else if (key == "--trace" || key == "--flash" || key == "--scan")
+        else if (key == "--trace" || key == "--flash" || key == "--scan" || key == "--no-gate")
             options.emplace_back(key, "");
         else if (key == "--help") {
             std::cout
@@ -32,7 +32,8 @@ Args parse(int argc, char** argv) {
                    "baseline|fixed|acceptance|cost|hardware|tree]\n"
                    "  --max-tokens N --k N --width N --threads N --context N --batch N --sequences N "
                    "--gpu-layers N\n"
-                   "  --trace --stream --flash --scan --calibrate --jsonl (stdin) --replay (stdin)\n";
+                   "  --trace --stream --flash --scan --no-gate --calibrate --jsonl (stdin) --replay "
+                   "(stdin)\n";
             std::exit(0);
         } else {
             if (++i == argc)
@@ -62,6 +63,8 @@ Args parse(int argc, char** argv) {
             args.dflash_path = value;
         else if (key == "--trace")
             args.task["trace"] = true;
+        else if (key == "--no-gate")
+            args.task["gate"] = false;
         else if (key == "--scan")
             args.task["indexed"] = false;
         else if (key == "--flash")

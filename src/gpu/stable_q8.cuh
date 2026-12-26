@@ -50,6 +50,7 @@ static __global__ void aspec_q8_matmul(const block_q8_0* __restrict__ w, const f
     }
 }
 
+#ifndef ASPEC_STANDALONE
 static bool aspec_hip_matmul(ggml_backend_cuda_context& ctx, const ggml_tensor* w, const ggml_tensor* x,
                              ggml_tensor* y) {
     static const bool native = std::getenv("ASPEC_HIP_NATIVE") != nullptr;
@@ -88,3 +89,4 @@ static bool aspec_hip_matmul(ggml_backend_cuda_context& ctx, const ggml_tensor* 
         launch(std::integral_constant<int, 9>{});
     return true;
 }
+#endif

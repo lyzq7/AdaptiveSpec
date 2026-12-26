@@ -6,8 +6,8 @@
 namespace aspec {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Profile, short_ctx, long_ctx, threads, gpu_layers, short_ms, long_ms,
                                    kv_bytes, weight_bytes)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Round, context, remaining, requested, proposed, rows, match,
-                                   accepted, emitted, draft_ms, verify_ms, rollback_ms, wall_ms,
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Round, context, remaining, requested, candidate, proposed, rows,
+                                   match, accepted, emitted, draft_ms, verify_ms, rollback_ms, wall_ms,
                                    free_ratio, rejected, reason)
 namespace {
 Strategy strategy(std::string_view name) {
@@ -28,6 +28,7 @@ void keys(const Json& obj, const std::unordered_set<std::string>& allowed) {
 }
 Json report(const Result& r, const Task& task) {
     int64_t proposed = 0, accepted = 0, attempts = 0, rejected = 0, batches = 0, changes = 0;
+    int64_t trimmed = 0;
     int last = -1;
     double draft = 0, verify = 0, rollback = 0;
     for (const auto& s : r.rounds) {
@@ -35,6 +36,7 @@ Json report(const Result& r, const Task& task) {
         verify += s.verify_ms;
         rollback += s.rollback_ms;
         proposed += s.proposed;
+        trimmed += s.candidate - s.proposed;
         accepted += s.accepted;
         rejected += s.rejected;
         attempts += s.proposed > 0;
@@ -60,6 +62,7 @@ Json report(const Result& r, const Task& task) {
                     {"target_rows", r.target.rows},
                     {"logit_rows", r.target.returned},
                     {"proposed", proposed},
+                    {"trimmed", trimmed},
                     {"accepted", accepted},
                     {"rejects", rejected},
                     {"batched_calls", batches},
@@ -76,6 +79,8 @@ Json report(const Result& r, const Task& task) {
               {"mode", task.mode},
               {"k", task.k},
               {"indexed", task.indexed},
+              {"gate", task.gate},
+              {"schema", 2},
               {"ids", r.ids},
               {"text", r.text},
               {"stop", r.stop},
@@ -96,7 +101,7 @@ int integer(const Json& data, std::string_view key, int fallback, int low, int h
     return value.get<int>();
 }
 Task parse_task(const Json& j) {
-    keys(j, {"prompt", "mode", "k", "max_tokens", "indexed", "timeout_ms", "trace", "width"});
+    keys(j, {"prompt", "mode", "k", "max_tokens", "indexed", "timeout_ms", "trace", "width", "gate"});
     Task t;
     t.request.prompt = j.at("prompt").get<std::string>();
     if (t.request.prompt.empty() || t.request.prompt.size() > 1048576)
@@ -107,6 +112,10 @@ Task parse_task(const Json& j) {
     if (t.mode != "tree" && t.mode != "fixed" && t.mode != "baseline")
         strategy(t.mode);
     t.k = integer(j, "k", 4, 0, 64);
+    for (auto key : {"indexed", "trace", "gate"})
+        if (j.contains(key) && !j.at(key).is_boolean())
+            throw std::invalid_argument("expected boolean");
+    t.gate = j.value("gate", true);
     t.indexed = j.value("indexed", true);
     t.trace = j.value("trace", false);
     t.timeout_ms = integer(j, "timeout_ms", 60000, 1, 3600000);
@@ -120,6 +129,8 @@ Limits parse_limits(const Json& j) {
     c.threads = integer(j, "threads", 6, 1, 256);
     c.sequences = integer(j, "sequences", 4, 1, 16);
     c.gpu_layers = integer(j, "gpu_layers", 0, 0, 1024);
+    if (j.contains("flash") && !j.at("flash").is_boolean())
+        throw std::invalid_argument("expected boolean");
     c.flash = j.value("flash", false);
     c.validate();
     return c;
@@ -165,7 +176,9 @@ Json Runner::run(const Task& task, Control ctl) {
                                  task.mode == "tree" ? task.width : 1);
         } else {
             auto mode = strategy(task.mode);
-            Adaptive policy(mode, mode == Strategy::Hardware ? profile(ctl) : Profile{});
+            Tuning tuning;
+            tuning.gate = task.gate;
+            Adaptive policy(mode, mode == Strategy::Hardware ? profile(ctl) : Profile{}, tuning);
             result = speculative(backend_, task.request, generator, policy, ctl);
         }
     }
@@ -184,14 +197,25 @@ Json replay(const Json& j) {
     Profile p{};
     if (mode == Strategy::Hardware)
         p = j.at("runtime").at("profile").get<Profile>();
-    Adaptive policy(mode, p);
+    Tuning tuning;
+    tuning.gate = j.value("gate", false);
+    Adaptive policy(mode, p, tuning);
     size_t n = 0;
-    if (!j.at("trace").is_array())
+    if (!j.at("trace").is_array() || j.at("trace").size() > 131072)
         throw std::invalid_argument("trace must be an array");
     for (const auto& point : j.at("trace")) {
-        auto r = point.get<Round>();
+        auto normalized = point;
+        if (!j.contains("schema") && !point.contains("candidate"))
+            normalized["candidate"] = point.at("proposed");
+        auto r = normalized.get<Round>();
+        if (r.remaining < 1 || r.remaining > 131072 || r.context < 1 || r.context > 131072 ||
+            r.candidate < 0 || r.candidate > r.requested || r.proposed < 0 ||
+            r.proposed > r.candidate || r.rows != 1 + r.proposed || r.emitted > r.remaining ||
+            r.emitted < r.accepted || r.accepted < 0 || r.accepted > 8 || r.emitted - r.accepted > 1 ||
+            !std::isfinite(r.free_ratio) || r.free_ratio < -1 || r.free_ratio > 1)
+            throw std::invalid_argument("invalid trace row");
         auto d = policy.decide({r.context, r.remaining, r.free_ratio});
-        if (d.k != r.requested || d.reason != r.reason)
+        if (d.k != r.requested || d.reason != r.reason || policy.limit(r) != r.proposed)
             throw std::invalid_argument("policy divergence at " + std::to_string(n));
         policy.observe(r);
         ++n;

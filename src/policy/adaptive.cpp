@@ -4,6 +4,9 @@
 
 namespace aspec {
 namespace {
+size_t band(int match) {
+    return match <= 2 ? 0 : match <= 4 ? 1 : match <= 7 ? 2 : 3;
+}
 size_t arm_id(int k) {
     auto it = std::ranges::find(actions, k);
     if (it == actions.end())
@@ -79,13 +82,16 @@ Decision Adaptive::decide(Situation s) {
         last_probe_ = round_;
         return move_to(1, "recover");
     }
+    if (strategy_ == Strategy::Hardware && s.free_ratio >= 0 && s.free_ratio < .16 && current_ > 1)
+        return move_to(1, "low-memory");
     if (round_ && age_ < tuning_.residence)
         return move_to(current_, "dwell");
     if (round_ - last_probe_ >= tuning_.explore_every) {
         last_probe_ = round_;
         do {
             probe_ = (probe_ + 1) % 4;
-        } while (probe_ == current_);
+        } while (probe_ == current_ || (strategy_ == Strategy::Hardware && s.free_ratio >= 0 &&
+                                        s.free_ratio < .16 && probe_ > 1));
         return move_to(probe_, "explore");
     }
     if (strategy_ == Strategy::Acceptance) {
@@ -109,14 +115,60 @@ Decision Adaptive::decide(Situation s) {
         return move_to(current_, "hysteresis");
     return move_to(best, strategy_ == Strategy::Hardware ? "calibrated" : "cost");
 }
+// 第二道决策发生在拿到草稿后。相同 K 的成本差别很小，但命中长度 2 与 8 的
+// 续写可信度不同。用 4 个分桶的衰减成功/失败次数与平滑先验估计“下一项也正确”。
+// 仅对历史匹配生效，学习型草稿 match=0；探索时至少看一个短块，避免无样本死锁。
+// 复杂度 O(4*8)，只用已经提交的观测。回放同时核验 requested 和实际 proposed。
+int Adaptive::limit(const Round& r) const {
+    if (strategy_ != Strategy::Hardware || !tuning_.gate || r.match < 2 || !r.candidate)
+        return r.candidate;
+    const auto evidence = evidence_[band(r.match)];
+    const double prior = std::clamp(.30 + .08 * r.match, .35, .94);
+    const double p = (5 * prior + evidence.hits) / (5 + evidence.hits + evidence.misses);
+    const double single = profile_.batch_cost(0, r.context);
+    double best = single * .97;
+    int selected = 0;
+    for (size_t i = 1; i < actions.size(); i++) {
+        int k = std::min(actions[i], r.candidate);
+        double expected = 1, term = 1;
+        for (int j = 0; j < k; j++) {
+            term *= p;
+            expected += term;
+        }
+        auto cost = std::lerp(profile_.batch_cost(i - 1, r.context), profile_.batch_cost(i, r.context),
+                              double(k - actions[i - 1]) / (actions[i] - actions[i - 1]));
+        cost = (cost + rollback_cost_) / expected;
+        if (cost < best) {
+            selected = k;
+            best = cost;
+        }
+        if (k == r.candidate)
+            break;
+    }
+    if (!selected && (r.reason == "explore" || r.reason == "recover"))
+        return std::min(2, r.candidate);
+    return selected;
+}
+
 void Adaptive::observe(const Round& r) {
-    if (r.emitted <= 0 || r.accepted < 0 || r.accepted > r.proposed || r.proposed > r.requested ||
-        !(r.wall_ms >= 0) || !std::isfinite(r.wall_ms))
+    auto invalid = [](double ms) { return !std::isfinite(ms) || ms < 0 || ms > 86400000; };
+    if (r.emitted <= 0 || r.emitted > 9 || r.accepted < 0 || r.accepted > r.proposed ||
+        r.proposed > r.requested || r.context < 0 || r.context > 131072 || r.match < 0 ||
+        r.match > 64 || invalid(r.wall_ms) || invalid(r.verify_ms) || invalid(r.draft_ms) ||
+        invalid(r.rollback_ms))
         throw std::invalid_argument("bad policy sample");
     const auto arm = arm_id(r.requested);
     ++round_;
     ++age_;
     // 空草稿实际跑了一行。既计入被选策略的真实代价，也能作为 K=0 的实测锚点。
+    if (strategy_ == Strategy::Hardware && tuning_.gate && r.match >= 2) {
+        // 只将首个错误视为失败。其后的候选没有可信的条件分布，不当作负样本。
+        auto& e = evidence_[band(r.match)];
+        if (r.proposed) {
+            e.hits = .85 * e.hits + r.accepted;
+            e.misses = .85 * e.misses + int(r.rejected);
+        }
+    }
     windows_[arm].add(r.wall_ms, r.emitted);
     if (!r.proposed) {
         if (arm)

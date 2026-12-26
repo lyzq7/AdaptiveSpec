@@ -30,3 +30,6 @@ ROCm 10.2 隔离环境识别 RX 9070 XT (gfx1201)，模型日志 .local/hip-firs
 ## 硬件优化与服务
 推理线程 1/2/4/6/8/12/16 各 3 轮×2 输入（results/micro/threads.jsonl），TPOT 中位数分别 41.37/29.72/19.30/16.08/13.23/12.86/1666.36 ms。16 线程严重退化；正式 CPU 实验选 8 线程给调用者留余量。results/micro/simd.jsonl 交错 56 次输出一致，采样 196.57→35.24 ms，端到端 15058.53→14984.64 ms。两数组哈希替换逐节点分配，results/micro/indices.csv 405 条三实现校验相同，cpu-v2.csv 32K/256 查询普通 new 从 45063 次到 680 次。GPU 固定归约 Q8 和两处 GQA 点积接入后，results/checks/stable-logits.csv 471 组全行误差均为 0；仍需复测整套及 GPU 微测。
 HTTP 只监听 IPv4 回环，独占线程、等待计时器、断连与主动取消、状态码、闭合统计。results/checks/dispatcher.txt 28 tests 通过，含 12×40 模拟并发。results/service/release.json 初测四客户端 28 个正确响应，含另行注入取消 8、超时 2、非法长度 1、背压及重号；关闭时队列为空，守恒。下一步 GPU 与多序列实验、全量公正评测。
+
+## HIP 复测与调度消融
+results/checks/hip-all.txt 三套通过（含 1.7B DFlash2），stable-hip-fa0.jsonl 168 条与基线一致，results/learned-hip/summary.json 五种模式 75 条零差异，K3 1.007×、K7 0.929×、辅助 0.797×、树 0.687×。results/micro/hip*.csv 四次独立 GPU 微测，FP64 参考最大误差 1.31e-6 内。首版非阻塞流的计数检查失败，改为同流清零与读回、显式同步后每轮 direct 和 HIP Graph 各 17952 次均正确。新增基于历史匹配分桶的条件收益筛选及逐轮回放，results/checks/gate.txt 31 项通过。正在用 24 条开发集进行开关对照。

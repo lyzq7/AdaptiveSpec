@@ -5,6 +5,7 @@
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
+#include <ggml-backend.h>
 #include <limits>
 
 namespace aspec {
@@ -105,6 +106,18 @@ class Llama final : public Backend {
             &current_);
     }
     llama_context* handle() const { return ctx_.get(); }
+    double device_free_ratio() const override {
+        if (!limits().gpu_layers)
+            return -1.;
+        // 单卡后端可查到全设备容量。多卡不能据此假设所有设备都拥有相同余量。
+        if (auto dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU)) {
+            size_t free_bytes = 0, total = 0;
+            ggml_backend_dev_memory(dev, &free_bytes, &total);
+            if (total && free_bytes <= total)
+                return double(free_bytes) / total;
+        }
+        return -1.;
+    }
     uint64_t weights_bytes() const override { return llama_model_size(model_.get()); }
     uint64_t kv_bytes_per_token() const override { return kv_bytes_; }
     int vocab_size() const override { return llama_vocab_n_tokens(vocab_); }
