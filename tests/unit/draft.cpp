@@ -15,8 +15,9 @@ TEST(Draft, MultiCandidate) {
         EXPECT_EQ(choices[1], (Candidate{{5, 6}, 2}));
         EXPECT_EQ(n.propose(h, 2, 1).size(), 1u);
         EXPECT_TRUE(n.propose(h, 0, 1).empty());
-        if (indexed)
+        if (indexed) {
             EXPECT_THROW(n.propose(Tokens{1, 2, 3}, 2, 1), std::logic_error);
+        }
         n.reset();
         EXPECT_EQ(n.indexed_pairs(), 0u);
         EXPECT_EQ(n.propose(Tokens{1, 1, 1}, 4, 1).front().ids.size(), 1u);

@@ -25,5 +25,6 @@ struct Result {
     double tps() const;
 };
 Result baseline(Backend&, const Request&, const Control& ctl = {});
-Result speculative(Backend&, const Request&, DraftGenerator&, Policy&, const Control& ctl = {});
+Result speculative(Backend&, const Request&, DraftGenerator&, Policy&, const Control& ctl = {},
+                   int width = 1);
 } // namespace aspec

@@ -22,7 +22,7 @@ class Session {
     Session(const Session&) = delete;
     Session& operator=(const Session&) = delete;
     ~Session() { backend.clear(); }
-    Token start();
+    Token start(DraftGenerator* draft = nullptr);
     bool emit(Token);
     Result finish();
     int left() const { return capacity - static_cast<int>(result.ids.size()); }

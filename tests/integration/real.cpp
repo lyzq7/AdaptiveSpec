@@ -1,4 +1,5 @@
 #include "adaptivespec/engine.hpp"
+#include <algorithm>
 #include <cstdlib>
 #include <gtest/gtest.h>
 #include <iostream>
@@ -135,4 +136,52 @@ TEST_F(Real, AdaptivePolicy) {
         }
         EXPECT_TRUE(switched);
     }
+}
+#include "adaptivespec/tree.hpp"
+TEST_F(Real, BranchMask) {
+    const auto prompt = model->tokenize("The world is full of surprises and");
+    Choices paths{{{1, 200, 4}}, {{1, 100, 5}}, {{33, 200, 4}}};
+    std::vector<Tokens> original;
+    for (int trial = 0; trial < 2; trial++) {
+        if (trial)
+            paths[1].ids[1] = 400;
+        model->clear();
+        Token first = model->ingest(prompt, 0);
+        TokenTree tree(first, model->past(), paths);
+        auto before = model->stats();
+        auto p = evaluate_tree(*model, tree);
+        EXPECT_EQ(model->stats().calls - before.calls, 1);
+        keep_branch(*model, 1);
+        ASSERT_EQ(model->past(), static_cast<int>(prompt.size() + 4));
+        auto after = model->linear(Tokens{11}, model->past(), true);
+        for (size_t s = 0; s < paths.size(); s++) {
+            Tokens parallel;
+            for (auto i : tree.paths[s])
+                parallel.push_back(p[i]);
+            model->clear();
+            model->ingest(prompt, 0);
+            Tokens input{first};
+            input.insert(input.end(), paths[s].ids.begin(), paths[s].ids.end());
+            auto seq = model->linear(input, model->past(), true);
+            EXPECT_EQ(parallel, seq) << "path=" << s;
+            if (s == 1) {
+                EXPECT_EQ(after, model->linear(Tokens{11}, model->past(), true));
+            }
+            if (!trial)
+                original.push_back(parallel);
+            else if (s != 1) {
+                EXPECT_EQ(original[s], parallel);
+            } else {
+                EXPECT_NE(original[s], parallel);
+            }
+        }
+    }
+}
+TEST_F(Real, TreeDecode) {
+    NGram draft;
+    Fixed f(4);
+    Request req{"The color is red. The color is blue. The color is green. The color", 32};
+    auto r = speculative(*model, req, draft, f, {}, 4);
+    EXPECT_EQ(r.ids, baseline(*model, req).ids);
+    EXPECT_TRUE(std::ranges::any_of(r.rounds, [](const Round& s) { return s.rows > 1 + s.proposed; }));
 }

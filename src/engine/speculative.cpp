@@ -1,5 +1,6 @@
 #include "adaptivespec/cache.hpp"
 #include "adaptivespec/draft.hpp"
+#include "adaptivespec/tree.hpp"
 #include "adaptivespec/verify.hpp"
 #include "session.hpp"
 #include <algorithm>
@@ -16,11 +17,13 @@ struct ResetDraft {
 // 3. 只提交首个分歧之前的路径，rollback 后才能通知调用者，异常时由会话清空。
 // 总成本由各轮的矩阵计算决定；业务内存 O(context + rounds)，无 logits 历史副本。
 Result speculative(Backend& b, const Request& req, DraftGenerator& draft, Policy& policy,
-                   const Control& ctl) {
+                   const Control& ctl, int width) {
+    if (width < 1 || width > b.limits().sequences)
+        throw std::invalid_argument("invalid tree width");
     Session run(b, req, ctl);
-    draft.reset();
     ResetDraft guard{draft};
-    Token first = run.start();
+    draft.begin();
+    Token first = run.start(&draft);
     if (run.emit(first))
         return run.finish();
     KVCache cache(b);
@@ -47,22 +50,57 @@ Result speculative(Backend& b, const Request& req, DraftGenerator& draft, Policy
         Choices choices;
         if (k) {
             const auto t = Clock::now();
-            choices = draft.propose(cache.history(), k, 1, ctl);
+            // 统一 KV 空间还要容纳旁支，按最坏的无共享情形限制宽度。
+            int slots = std::min(b.limits().batch, b.limits().context - cache.computed()) - 1;
+            int allowed = std::min(width, slots / k);
+            choices = draft.propose(cache.history(), k, allowed, ctl);
+            if (choices.size() > static_cast<size_t>(allowed))
+                throw std::logic_error("too many paths");
             r.draft_ms = elapsed_ms(t);
         }
-        const View ids = choices.empty() ? View{} : View(choices.front().ids);
-        if (ids.size() > static_cast<size_t>(k))
-            throw std::logic_error("draft exceeds request");
-        r.proposed = static_cast<int>(ids.size());
-        r.match = choices.empty() ? 0 : choices.front().match;
-        r.rows = 1 + r.proposed;
+        for (const auto& c : choices)
+            if (c.ids.size() > static_cast<size_t>(k))
+                throw std::logic_error("draft exceeds request");
         auto t = Clock::now();
-        const auto pred = cache.stage(ids, ctl);
-        auto v = verify(b, ids, pred, run.left());
-        r.verify_ms = elapsed_ms(t);
-        t = Clock::now();
+        Verdict v;
+        size_t winner = 0;
+        std::vector<size_t> accepted_rows;
+        if (choices.size() > 1) {
+            TokenTree tree(cache.history().back(), cache.computed(), choices);
+            const auto pred = evaluate_tree(b, tree, ctl);
+            auto picked = select_branch(b, choices, tree, pred, run.left());
+            winner = picked.branch;
+            v = picked.verdict;
+            if (draft.needs_features())
+                accepted_rows = tree.paths[winner];
+            r.rows = static_cast<int>(tree.rows.size());
+            r.verify_ms = elapsed_ms(t);
+            t = Clock::now();
+            keep_branch(b, static_cast<int>(winner));
+            cache.adopt_path(choices[winner].ids);
+        } else {
+            const View ids = choices.empty() ? View{} : View(choices.front().ids);
+            r.rows = 1 + static_cast<int>(ids.size());
+            const auto pred = cache.stage(ids, ctl);
+            v = verify(b, ids, pred, run.left());
+            r.verify_ms = elapsed_ms(t);
+            t = Clock::now();
+        }
+        r.proposed = choices.empty() ? 0 : static_cast<int>(choices[winner].ids.size());
+        r.match = choices.empty() ? 0 : choices[winner].match;
         cache.settle(v.accepted, v.next, ctl);
         r.rollback_ms = elapsed_ms(t);
+        if (draft.needs_features() && run.left() > static_cast<int>(v.emitted()) && v.next &&
+            !b.eog(*v.next)) {
+            auto inject = Clock::now();
+            if (cache.rebuilds() != 0)
+                throw std::runtime_error("feature source invalidated by KV rebuild");
+            if (accepted_rows.empty())
+                for (size_t i = 0; i <= v.accepted; ++i)
+                    accepted_rows.push_back(i);
+            draft.consume(r.context - 1, std::span(accepted_rows).first(1 + v.accepted), ctl);
+            r.draft_ms += elapsed_ms(inject);
+        }
         r.accepted = static_cast<int>(v.accepted);
         r.emitted = static_cast<int>(v.emitted());
         r.rejected = v.rejected;

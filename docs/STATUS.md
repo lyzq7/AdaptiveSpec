@@ -17,3 +17,9 @@ results/checks/phase4.txt 通过。4 类真实提示 × 3 个 K 检查独立基�
 
 ## 自适应策略与 CLI
 build/release/aspec 支持配置、JSONL、逐 token、三种自适应、固定 K 与独立基线。results/checks/policy.txt 含实测四动作与长短上下文时延，CPU 6 线程。results/checks/trace.jsonl 重复英文 48 token，8 轮验证、39 个接受、9 次总前向；K=2 切至 8，--replay 核对全部 8 轮。示例不代表整体速度；request_ms 包含首次标定，latency_ms 单独计推理。接下来 PyTorch 与真实树。
+
+## 树形投机通过
+results/checks/torch-tree.json（FP64 两层 GQA+RoPE，逐节点 max error 2.554e-15，兄弟误差 0），另 23 棵随机树。results/checks/tree.txt 包含真实三分支逐路径 ID 与变异、赢家转移、端到端比较。修正假后端测试中 pending 字符与输入后缀未对齐导致未触发分支的问题。后续学习型草稿。
+
+## 学习型草稿与数据冻结
+results/checks/phase7.txt 包括 unit、torch、learned、real 四套全过。DFlash2 社区草稿 318bfc12 + 官方 1.7B Q8_0，独立辅助为官方 0.6B。results/learned/{raw.jsonl,summary.json} 五输入三轮 75 次零 ID/停止原因差异。K3 汇总 1.104×、K7 0.981×、树 0.716×、小模型 1.049×，仅代表这组 CPU 配置，尚未证明跨设备收益。benchmark 数据 core-replacement 24、holdout 16、extension 8 已冻结为 benchmarks/SHA256SUMS，原版输入仍不可用。AMD ROCDXG 用户态探测可见 gfx1201，计划实测 HIP。

@@ -1,10 +1,10 @@
 #include "adaptivespec/backend.hpp"
 
+#include "native.hpp"
 #include <array>
 #include <bit>
 #include <cstdio>
 #include <limits>
-#include <llama.h>
 
 namespace aspec {
 namespace {
@@ -101,6 +101,7 @@ class Llama final : public Backend {
             },
             &current_);
     }
+    llama_context* handle() const { return ctx_.get(); }
     uint64_t weights_bytes() const override { return llama_model_size(model_.get()); }
     uint64_t kv_bytes_per_token() const override { return kv_bytes_; }
     int vocab_size() const override { return llama_vocab_n_tokens(vocab_); }
@@ -191,6 +192,9 @@ class Llama final : public Backend {
     }
 };
 } // namespace
+llama_context* native(Backend& b) {
+    return dynamic_cast<Llama&>(b).handle();
+}
 std::unique_ptr<Backend> load_model(const std::string& path, Limits c) {
     return std::make_unique<Llama>(path, c);
 }

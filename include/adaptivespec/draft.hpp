@@ -16,6 +16,10 @@ using Choices = std::vector<Candidate>;
 class DraftGenerator {
   public:
     virtual ~DraftGenerator() = default;
+    virtual bool needs_features() const { return false; }
+    virtual void begin() { reset(); }
+    // 仅传递本次前向中留下的行号。拒绝的行、被丢弃的兄弟和未计算的补偿都不进入草稿 KV。
+    virtual void consume(int, std::span<const size_t>, const Control&) {}
     virtual void reset() noexcept = 0;
     virtual Choices propose(View history, int k, int width, const Control& ctl = {}) = 0;
 };

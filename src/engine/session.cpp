@@ -25,9 +25,24 @@ Session::Session(Backend& b, const Request& r, const Control& c)
     result.ids.reserve(capacity);
     b.clear();
 }
-Token Session::start() {
+Token Session::start(DraftGenerator* draft) {
     auto t = Clock::now();
-    Token first = backend.ingest(prompt, 0, ctl);
+    Token first = -1;
+    if (!draft || !draft->needs_features())
+        first = backend.ingest(prompt, 0, ctl);
+    else {
+        // 特征指针只在下一次前向前有效，长 prompt 必须每块注入，不能只保留最后一块。
+        std::vector<size_t> indices(backend.limits().batch);
+        for (size_t i = 0; i < indices.size(); i++)
+            indices[i] = i;
+        for (size_t pos = 0; pos < prompt.size();) {
+            size_t n = std::min(prompt.size() - pos, indices.size());
+            first =
+                backend.linear(View(prompt).subspan(pos, n), static_cast<int>(pos), false, ctl).front();
+            draft->consume(static_cast<int>(pos), std::span(indices).first(n), ctl);
+            pos += n;
+        }
+    }
     result.prefill_ms = elapsed_ms(t);
     result.prefill_calls = (backend.stats() - before_).calls;
     return first;

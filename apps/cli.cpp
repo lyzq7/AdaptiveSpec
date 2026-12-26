@@ -1,9 +1,11 @@
+#include "adaptivespec/learned.hpp"
 #include "adaptivespec/runtime.hpp"
 #include <fstream>
 #include <iostream>
 using namespace aspec;
 namespace {
 struct Args {
+    std::string draft_path, dflash_path;
     std::string model = "models/Qwen3-0.6B-Q8_0.gguf";
     Json limits = Json::object(), task = Json::object();
     bool lines = false, replaying = false, stream = false, calibrate = false;
@@ -25,9 +27,10 @@ Args parse(int argc, char** argv) {
             options.emplace_back(key, "");
         else if (key == "--help") {
             std::cout
-                << "aspec [--config FILE] [--model GGUF] --prompt TEXT [--mode "
-                   "baseline|fixed|acceptance|cost|hardware]\n"
-                   "  --max-tokens N --k N --threads N --context N --batch N --sequences N "
+                << "aspec [--config FILE] [--model GGUF] [--draft-model GGUF | --dflash2 GGUF] "
+                   "--prompt TEXT [--mode "
+                   "baseline|fixed|acceptance|cost|hardware|tree]\n"
+                   "  --max-tokens N --k N --width N --threads N --context N --batch N --sequences N "
                    "--gpu-layers N\n"
                    "  --trace --stream --flash --scan --calibrate --jsonl (stdin) --replay (stdin)\n";
             std::exit(0);
@@ -53,6 +56,10 @@ Args parse(int argc, char** argv) {
     for (auto& [key, value] : options) {
         if (key == "--model")
             args.model = value;
+        else if (key == "--draft-model")
+            args.draft_path = value;
+        else if (key == "--dflash2")
+            args.dflash_path = value;
         else if (key == "--trace")
             args.task["trace"] = true;
         else if (key == "--scan")
@@ -64,6 +71,8 @@ Args parse(int argc, char** argv) {
         else if (key == "--threads" || key == "--batch" || key == "--context" ||
                  key == "--gpu-layers" || key == "--sequences")
             args.limits[key == "--gpu-layers" ? "gpu_layers" : key.substr(2)] = Json::parse(value);
+        else if (key == "--width")
+            args.task["width"] = Json::parse(value);
         else if (key == "--max-tokens" || key == "--k" || key == "--timeout-ms")
             args.task[key == "--k"            ? "k"
                       : key == "--timeout-ms" ? "timeout_ms"
@@ -78,12 +87,19 @@ int main(int argc, char** argv) {
     try {
         const auto args = parse(argc, argv);
         std::unique_ptr<Backend> backend;
+        std::unique_ptr<DraftGenerator> learned;
         std::unique_ptr<Runner> runner;
         if (!args.replaying) {
             auto c = parse_limits(args.limits);
             const auto start = Clock::now();
             backend = load_model(args.model, c);
-            runner = std::make_unique<Runner>(*backend);
+            if (!args.draft_path.empty() && !args.dflash_path.empty())
+                throw std::invalid_argument("choose one draft model");
+            if (!args.draft_path.empty())
+                learned = auxiliary_model(*backend, args.draft_path);
+            if (!args.dflash_path.empty())
+                learned = dflash2_model(*backend, args.dflash_path);
+            runner = std::make_unique<Runner>(*backend, learned.get());
             std::cerr << serialize({{"event", "loaded"},
                                     {"ms", elapsed_ms(start)},
                                     {"device", runner->metadata()}})

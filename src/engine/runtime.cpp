@@ -17,7 +17,7 @@ Strategy strategy(std::string_view name) {
         return Strategy::Cost;
     if (name == "acceptance")
         return Strategy::Acceptance;
-    throw std::invalid_argument("mode must be baseline, fixed, acceptance, cost or hardware");
+    throw std::invalid_argument("mode must be baseline, fixed, tree, acceptance, cost or hardware");
 }
 void keys(const Json& obj, const std::unordered_set<std::string>& allowed) {
     if (!obj.is_object())
@@ -96,14 +96,15 @@ int integer(const Json& data, std::string_view key, int fallback, int low, int h
     return value.get<int>();
 }
 Task parse_task(const Json& j) {
-    keys(j, {"prompt", "mode", "k", "max_tokens", "indexed", "timeout_ms", "trace"});
+    keys(j, {"prompt", "mode", "k", "max_tokens", "indexed", "timeout_ms", "trace", "width"});
     Task t;
     t.request.prompt = j.at("prompt").get<std::string>();
     if (t.request.prompt.empty() || t.request.prompt.size() > 1048576)
         throw std::invalid_argument("prompt size");
     t.request.max_tokens = integer(j, "max_tokens", 32, 1, 131072);
     t.mode = j.value("mode", "baseline");
-    if (t.mode != "fixed" && t.mode != "baseline")
+    t.width = integer(j, "width", 3, 1, 16);
+    if (t.mode != "tree" && t.mode != "fixed" && t.mode != "baseline")
         strategy(t.mode);
     t.k = integer(j, "k", 4, 0, 64);
     t.indexed = j.value("indexed", true);
@@ -156,17 +157,23 @@ Json Runner::run(const Task& task, Control ctl) {
         result = baseline(backend_, task.request, ctl);
     else {
         NGram ngram(task.indexed);
-        if (task.mode == "fixed") {
+        DraftGenerator& generator = draft_ ? *draft_ : static_cast<DraftGenerator&>(ngram);
+        if (task.mode == "fixed" || task.mode == "tree") {
             Fixed f(task.k);
-            result = speculative(backend_, task.request, ngram, f, ctl);
+            result = speculative(backend_, task.request, generator, f, ctl,
+                                 task.mode == "tree" ? task.width : 1);
         } else {
             auto mode = strategy(task.mode);
             Adaptive policy(mode, mode == Strategy::Hardware ? profile(ctl) : Profile{});
-            result = speculative(backend_, task.request, ngram, policy, ctl);
+            result = speculative(backend_, task.request, generator, policy, ctl);
         }
     }
     double wall = elapsed_ms(start);
     auto out = report(result, task);
+    out["draft"] = task.mode == "baseline"    ? "none"
+                   : !draft_                  ? "ngram"
+                   : draft_->needs_features() ? "dflash2"
+                                              : "auxiliary";
     out["runtime"] = metadata();
     out["metrics"]["request_ms"] = wall;
     return out;
