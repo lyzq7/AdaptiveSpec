@@ -86,3 +86,16 @@ curl -sS http://127.0.0.1:8080/metrics
 ## 6–7 分钟　讲清楚失败和边界
 
 同时展开总体对照、分类热图与动作轨迹。先说明独立留出和冷启动成本，再从代码补全或数学选一条表现较弱的记录解释开销。用 [精度案例](19-debugging.md) 收尾。明确 CPU 与 AMD HIP 经本机测试，CUDA 未验证，原设计的 24 条正文未随需求提供。
+
+## 阅读版与源码同步
+
+读本单独双击即可阅读，图表、源码、数学公式和流程图都内嵌。按 `/` 查篇名、正文或文件路径。可将页签定位在 `#00`、`#10`、`#12` 或 `#BENCHMARK_REPORT`。每个实验开头有调试命令。图源可以复制，部分长图另有纵向排版。点击外部教材和论文链接才访问对应网站。要一并展示逐轮回放，请保留同目录中的 `AdaptiveSpec-trace.html`。项目的 `results/guide.html` 对应同目录的 `trace.html`。
+
+读本是可选的文档输出，不参与推理编译。重建使用 `--full` 创建的 Python 环境及本机 Windows Edge。第一次通过 [guide.py](../scripts/guide.py) 下载具有固定 SHA256 的 Mistune 3.1.3、Mermaid 11.12.2 和 KaTeX 0.16.22。仅在生成时用第三方排版库，自带读本链接在本机离线工作。源代码着色由锁定环境中的 Pygments 完成。下列示例使用新名称，避免覆盖随附的版本。
+
+```bash
+.venv/bin/python scripts/guide.py --fetch --out results/reader-preview.html
+python3 tests/integration/guide_test.py results/reader-preview.html
+```
+
+已有缓存后可以省略 `--fetch`。生成过程中，Edge 用临时浏览器配置把 Mermaid 排成 SVG，把数学公式转换为 MathML，当前配置和扩展不参与。脚本检查公式和图片，拒绝未解析的输入，测试另外逐文件比较语法高亮前后的文字并在 7 个宽度遍历所有页面。源码和实验地址相对于读本生成时的快照，后续修改源文件不会自动更新已生成页面。

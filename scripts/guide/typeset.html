@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'">
+<script src="mermaid.js"></script><script src="katex.js"></script></head>
+<body><pre id="result"></pre><script>
+const jobs=/*INPUT*/;
+(async()=>{
+ const errors=[],data=[];
+ try{
+   mermaid.initialize({startOnLoad:false,securityLevel:'strict',deterministicIds:true,deterministicIDSeed:"adaptive",
+     theme:"base",fontFamily:"Microsoft YaHei, sans-serif",htmlLabels:false,
+     themeVariables:{fontSize:"15px",primaryColor:"#eef7f4",primaryTextColor:"#102f34",primaryBorderColor:"#51a699",secondaryColor:"#fff3e0",tertiaryColor:"#f2f7fa",lineColor:"#537378",edgeLabelBackground:"#ffffff",actorBkg:"#e3f4ee",actorBorder:"#51a699",actorTextColor:"#102f34",signalColor:"#234c52",signalTextColor:"#102f34",background:"#fff"},
+     flowchart:{htmlLabels:false,useMaxWidth:false,nodeSpacing:32,rankSpacing:42,curve:"basis"},
+     sequence:{useMaxWidth:false,actorMargin:50,mirrorActors:false}});
+   for(const [i,job] of jobs.entries()){
+     try{
+       if(job.kind==="diagram"){
+          const result=await mermaid.render("d"+i,job.body);
+          data.push(result.svg);
+       }else {
+          data.push(katex.renderToString(job.body,{displayMode:job.kind==="block",output:"mathml",throwOnError:true,strict:"warn",trust:false}));
+       }
+     }catch(e){errors.push(job.doc+" "+job.kind+" "+String(e).slice(0,380));data.push(null);}
+   }
+ }catch(e){errors.push(String(e));}
+ const bytes=new TextEncoder().encode(JSON.stringify({errors,data}));
+ let str="";
+ for(let i=0;i<bytes.length;i+=24576) str+=String.fromCharCode(...bytes.slice(i,i+24576));
+ document.getElementById("result").textContent=btoa(str);
+})();
+</script></body></html>

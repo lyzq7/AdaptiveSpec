@@ -21,6 +21,10 @@ CPU 与 GPU 分组在本机执行，使用 Qwen3-0.6B Q8_0、非 Flash、贪心�
 
 ![CPU 七模式对照与实际前向次数](docs/evidence/cpu/overview.png)
 
+## 从读本进入源码
+
+双击交付目录的 `AdaptiveSpec-guide.html`。第 00 篇从因果掩码和嵌入式工程经验出发。按 `/` 搜索，点击源码链接查看文件，展开“本讲实验”获取命令。直接访问 `AdaptiveSpec-guide.html#10` 可做一次拒绝修正手算。配套 `AdaptiveSpec-trace.html` 能逐轮核对真实批验和回滚。重建步骤见[演示方案](docs/DEMO.md)。
+
 ## 在已经安装好的本机上运行
 
 Windows PowerShell 中可直接进入 Ubuntu 项目。若两个系统的账户名不同，先设置 `$env:WSL_USER`。下面的命令会实际调用 Linux 二进制。
