@@ -1,0 +1,261 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "cmake.configureOnOpen": false,
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/debug/compile_commands.json",
+    "files.associations": {
+      "*.cuh": "cpp"
+    },
+    "files.watcherExclude": {
+      "**/.deps/**": true,
+      "**/.venv*/**": true,
+      "**/models/**": true,
+      "**/results/**": true,
+      "**/.local/**": true,
+      "**/build/**": true
+    },
+    "search.exclude": {
+      "**/.deps": true,
+      "**/.local": true,
+      "**/.venv*": true,
+      "**/build": true,
+      "**/models": true,
+      "**/results": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.cpptools",
+      "ms-vscode.cmake-tools"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "options": {
+      "cwd": "${workspaceFolder}"
+    },
+    "tasks": [
+      {
+        "label": "AdaptiveSpec · 构建 Debug",
+        "type": "process",
+        "command": "bash",
+        "args": [
+          "scripts/build.sh",
+          "debug",
+          "-DASPEC_REAL=ON",
+          "-DASPEC_LEARNED=ON"
+        ],
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        },
+        "problemMatcher": [
+          "$gcc"
+        ]
+      },
+      {
+        "label": "AdaptiveSpec · 运行讲义测试",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "scripts/lab.py",
+          "${input:lesson}",
+          "--run"
+        ],
+        "dependsOn": "AdaptiveSpec · 构建 Debug",
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": true,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "AdaptiveSpec · 在讲义断点停下",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "scripts/lab.py",
+          "${input:lesson}",
+          "--gdb"
+        ],
+        "dependsOn": "AdaptiveSpec · 构建 Debug",
+        "problemMatcher": [],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": true,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "AdaptiveSpec · 检查文档",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "scripts/check-docs.py"
+        ],
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      {
+        "id": "lesson",
+        "type": "pickString",
+        "description": "按 docs/00 到 20 选择，10 是候选与预测的对齐",
+        "options": [
+          "00",
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ],
+        "default": "10"
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "00 · 独立贪心与真实模型",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/build/debug/real_tests",
+        "args": [
+          "--gtest_filter=Real.IndependentGreedy"
+        ],
+        "cwd": "${workspaceFolder}",
+        "MIMode": "gdb",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "stopAtEntry": false,
+        "externalConsole": false,
+        "preLaunchTask": "AdaptiveSpec · 构建 Debug",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "ignoreFailures": true
+          },
+          {
+            "text": "-gdb-set disable-randomization off",
+            "ignoreFailures": false
+          },
+          {
+            "text": "-break-insert -f aspec::baseline",
+            "ignoreFailures": false
+          }
+        ]
+      },
+      {
+        "name": "10 · 候选拒绝与位置错位",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/build/debug/unit_tests",
+        "args": [
+          "--gtest_filter=Verify.ShiftAndBudget"
+        ],
+        "cwd": "${workspaceFolder}",
+        "MIMode": "gdb",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "stopAtEntry": false,
+        "externalConsole": false,
+        "preLaunchTask": "AdaptiveSpec · 构建 Debug",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "ignoreFailures": true
+          },
+          {
+            "text": "-gdb-set disable-randomization off",
+            "ignoreFailures": false
+          },
+          {
+            "text": "-break-insert -f aspec::verify",
+            "ignoreFailures": false
+          }
+        ]
+      },
+      {
+        "name": "11 · 截断失败与重建",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/build/debug/unit_tests",
+        "args": [
+          "--gtest_filter=Cache.RollbackFallback:Cache.FaultLeavesCleanState"
+        ],
+        "cwd": "${workspaceFolder}",
+        "MIMode": "gdb",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "stopAtEntry": false,
+        "externalConsole": false,
+        "preLaunchTask": "AdaptiveSpec · 构建 Debug",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "ignoreFailures": true
+          },
+          {
+            "text": "-gdb-set disable-randomization off",
+            "ignoreFailures": false
+          },
+          {
+            "text": "-break-insert -f aspec::KVCache::resize_kv",
+            "ignoreFailures": false
+          }
+        ]
+      },
+      {
+        "name": "12 · 调度退化与恢复",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/build/debug/unit_tests",
+        "args": [
+          "--gtest_filter=Policy.SlowsDownThenRecovers:Policy.CandidateValueUsesConditionalPrefix"
+        ],
+        "cwd": "${workspaceFolder}",
+        "MIMode": "gdb",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "stopAtEntry": false,
+        "externalConsole": false,
+        "preLaunchTask": "AdaptiveSpec · 构建 Debug",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "ignoreFailures": true
+          },
+          {
+            "text": "-gdb-set disable-randomization off",
+            "ignoreFailures": false
+          },
+          {
+            "text": "-break-insert -f aspec::Adaptive::decide",
+            "ignoreFailures": false
+          }
+        ]
+      }
+    ]
+  }
+}

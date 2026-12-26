@@ -32,6 +32,21 @@ code --remote wsl+Ubuntu "/home/$user/src/AdaptiveSpec"
 
 Windows 资源管理器也能用 `\\wsl.localhost\Ubuntu\home` 浏览。CMake、GDB 和程序要从 Ubuntu 工作区运行，避免 Windows 的工具链误读 Linux 共享库。
 
+## VS Code 实验工作区
+
+在 PowerShell 的本地交付目录中执行。默认脚本打开源码文件夹，`-Lab` 打开 [AdaptiveSpec.code-workspace](../AdaptiveSpec.code-workspace)。两个入口都调用 Windows 端的 VS Code 和 Ubuntu 端的实际代码。
+
+```powershell
+.\scripts\open-vscode.ps1 -Lab -CheckOnly
+.\scripts\open-vscode.ps1 -Lab
+.\scripts\wsl.ps1 'python3 scripts/lab.py 10 --run'
+```
+
+- 左下角应指向 WSL 的 Ubuntu。打开 [00 学习路线](00-learning-roadmap.md)，用 Ctrl+Shift+V 预览 Markdown。源码、测试与命令在同一工作区。
+- Ctrl+Shift+B 在 Linux 中执行 Debug 构建。任务“运行讲义测试”和“在讲义断点停下”可选 00 到 20，启动前会增量构建。`scripts/lab.py` 与文档检查共用同一份命令提取逻辑，限定 Debug 测试程序、符号和过滤器。任务通过进程参数调用，无需 shell 拼接或调试扩展。
+- “运行和调试”还提供四个 `cppdbg` 配置，使用 Linux 的 `/usr/bin/gdb`。它们对应 00 独立贪心、10 首次拒绝、11 回滚重建和 12 调度恢复。图形调试需要 Ubuntu 侧的 Microsoft C/C++ 扩展。每个配置预先指定讲义断点，F5 运行，F10 单步，Shift+F5 停止。若只做本机终端练习，可始终使用 `python3 scripts/lab.py 10 --gdb`。
+- 00、01、04、07、09、20 使用 0.6B，14 还需要 1.7B 和社区草稿。准备命令见 [README](../README.md)。在没有模型的精简构建中，先选择 10、11、12、13 了解状态机和策略。
+
 ## 给另一段本地对话的交接文字
 
 > 请先确认当前会话具有这台 Windows 电脑的本地 PowerShell 终端。按 docs/WSL.md 使用 wsl.exe 指定 Ubuntu、项目所有者和主目录，验证 whoami、pwd 和 uname，再进入 ~/src/AdaptiveSpec。先读 AGENTS.md、docs/STATUS.md、docs/TASKS.md、docs/02-architecture.md，检查 git status 和最近提交。禁止外部代跑与自动推送，优先使用现有构建和已下载的模型。不要输出个人路径、口令和私有提示。

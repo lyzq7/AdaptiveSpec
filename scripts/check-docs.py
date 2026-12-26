@@ -2,12 +2,14 @@
 """本地核对章节、源码节选、链接与 GoogleTest 名称。可选 --gdb 实际运行每篇的断点。"""
 
 import argparse
+import hashlib
 import json
 import os
 import re
-import shlex
 import subprocess
 from pathlib import Path
+
+from lab import gdb_args, lesson_command
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -22,33 +24,20 @@ def demand(ok, detail):
 
 def hit(bp, args):
     # 跟踪仓库自己的测试子进程。保持系统的地址随机化设置不变。
-    demand(bp.startswith("aspec::") and re.fullmatch(r"aspec::[A-Za-z_:]+", bp), bp)
-    demand(
-        len(args) == 2
-        and args[0] in {f"build/debug/{t}_tests" for t in ["unit", "real", "learned"]}
-        and re.fullmatch(r"--gtest_filter=[A-Za-z0-9_.:]+", args[1]),
-        args,
-    )
+    driver = gdb_args(bp, args)
+    end = driver.index("--args")
     p = subprocess.run(
         [
-            "gdb",
-            "-q",
+            driver[0],
             "--batch",
-            "-nx",
-            "-iex",
-            "set disable-randomization off",
-            "-ex",
-            f"break {bp}",
-            "-ex",
-            "run",
+            *driver[1:end],
             "-ex",
             "bt 2",
             "-ex",
             "disable breakpoints",
             "-ex",
             "continue",
-            "--args",
-            *args,
+            *driver[end:],
         ],
         check=False,
         capture_output=True,
@@ -66,6 +55,50 @@ def hit(bp, args):
     )
 
 
+def validate_handbook(body):
+    # 2026-12-26 按指定的 51 个正文标题核对，按讲号排序，每条为“编号 空格 标题 换行”。
+    # 教材改名时先重新读原章节。这里只做离线回归，不向站点请求或复制章节内容。
+    headings = re.findall(r"\[(\d+) ([^\]]+)\]\(" + re.escape(BASE) + r"(\d+)\)", body)
+    demand(
+        len(headings) == 51 and all(a == b for a, _, b in headings),
+        "chapter title / link mismatch",
+    )
+    canonical = "".join(
+        f"{chapter} {name}\n"
+        for chapter, name, _ in sorted(headings, key=lambda t: int(t[0]))
+    )
+    demand(
+        hashlib.sha256(canonical.encode()).hexdigest()
+        == "4dd8cd5b94fbe9b40587cca63478f94db0c48bb5465067bcd03805f08082ddcf",
+        "chapter title changed",
+    )
+    symbols = 0
+    for name, link in re.findall(r"\[([^\]]+)\]\((\.\./[^)]+)\)", body):
+        path = (DOCS / link).resolve()
+        demand(ROOT in path.parents and path.is_file(), link)
+        if path.suffix not in {".py", ".cpp", ".hpp", ".cuh"}:
+            continue
+        if name == path.name:
+            continue
+        code = path.read_text()
+        if name in {"kernels", "logits", "top1"}:
+            demand(
+                "add_test(NAME " + name + " " in (ROOT / "CMakeLists.txt").read_text(),
+                name,
+            )
+        elif link.startswith("../tests/") and path.suffix == ".cpp" and "." in name:
+            suite, case = name.split(".", 1)
+            demand(re.search(rf"TEST(?:_F)?\({suite},\s*{case}\)", code), (name, link))
+        elif path.suffix == ".py":
+            method = name.split(".")[-1]
+            demand(re.search(rf"\bdef {re.escape(method)}\s*\(", code), (name, link))
+        else:
+            symbol = name.split("::")[-1].split()[0]
+            demand(re.search(rf"\b{re.escape(symbol)}\s*\(", code), (name, link))
+        symbols += 1
+    return symbols
+
+
 def compress(raw):
     return re.sub(r"\s+", "", raw)
 
@@ -80,14 +113,13 @@ def main():
     chapter_map = (DOCS / "handbook-map.md").read_text()
     refs = list(map(int, re.findall(re.escape(BASE) + r"(\d+)", chapter_map)))
     demand(len(refs) == 51 and set(refs) == EXPECTED, "chapter links")
+    symbols = validate_handbook(chapter_map)
     unit_names = set()
     for test in (ROOT / "tests").rglob("*.cpp"):
         unit_names.update(
             ".".join(v)
             for v in re.findall(r"TEST(?:_F)?\((\w+),\s*(\w+)\)", test.read_text())
         )
-    for name in re.findall(r"\[([A-Z]\w+\.\w+)\]\(\.\./tests/", chapter_map):
-        demand(name in unit_names, name)
     sources = [
         compress(f.read_text())
         for sub in ["src", "python", "benchmarks", "experiments", "include"]
@@ -95,6 +127,24 @@ def main():
         if f.suffix in {".cpp", ".hpp", ".cuh", ".py"}
     ]
     checks = []
+    workspace = json.loads((ROOT / "AdaptiveSpec.code-workspace").read_text())
+    opts = workspace["tasks"]["inputs"][0]["options"]
+    demand(opts == [f.name[:2] for f in lessons], "VS Code lesson list")
+    profiles = workspace["launch"]["configurations"]
+    demand(len(profiles) >= 4, "missing launch profiles")
+    for entry in profiles:
+        lab = lessons[int(entry["name"][:2])]
+        sym, command = lesson_command(lab.read_text())
+        demand(
+            entry["program"] == "${workspaceFolder}/" + command[0]
+            and command[1:] == entry["args"]
+            and any(
+                action["text"] in ("-break-insert " + sym, "-break-insert -f " + sym)
+                for action in entry["setupCommands"]
+            ),
+            entry["name"],
+        )
+
     for f in lessons:
         body = f.read_text()
         demand("```mermaid" in body and BASE in body and "面试" in body, f.name)
@@ -103,10 +153,7 @@ def main():
             blocks and all(any(compress(b) in src for src in sources) for b in blocks),
             f"{f.name}: source snippet",
         )
-        bp, cmd = re.search(
-            r"gdb -q -ex 'break (.*?)' -ex run --args ([^\n]+)", body
-        ).groups()
-        argv = shlex.split(cmd)
+        bp, argv = lesson_command(body)
         for name in argv[1].split("=")[1].split(":"):
             demand(name in unit_names, name)
         if args.gdb:
@@ -137,7 +184,9 @@ def main():
                 demand(ROOT in path.parents and path.exists(), (f.name, link))
                 links += 1
         print(f"{len(pages)} Markdown files, {links} local links")
-    print(f"{len(refs)} chapters, {len(lessons)} source and test examples")
+    print(
+        f"{len(refs)} chapters, {symbols} code/test references, {len(lessons)} source and test examples"
+    )
 
 
 if __name__ == "__main__":

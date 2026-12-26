@@ -6,6 +6,21 @@
 
 你已经写过设备驱动和并发代码，可以先把推理当成一个有状态的循环。读到一个陌生张量时，先给每一维写出含义和生命周期。读到一个优化时，先找一个能让它出错的输入。
 
+## 用一条命令启动本讲实验
+
+在仓库根目录运行下面的入口。编号对应本项目 00–20 篇讲义。省略编号列出全部断点，给出编号只显示命令。加 `--run` 执行该讲的测试，加 `--gdb` 则进入 GDB。这个入口从本讲末尾提取断点符号和测试名，不需要复制命令或安装编辑器插件。
+
+```bash
+python3 scripts/lab.py
+python3 scripts/lab.py 10
+python3 scripts/lab.py 10 --run
+python3 scripts/lab.py 10 --gdb
+```
+
+第一次在 `aspec::verify` 停下时依次输入 `print d`、`print p` 和 `print room`。你会看到三个候选 `[7,8,9]`、四个预测 `[7,3,9,5]`、预算 4。先写出你认为能够提交的 ID，再用 `finish` 看返回结果。`disable breakpoints` 后执行 `continue` 可以跑完整个测试，`quit` 退出。对照[第 10 篇](10-token-verification.md)，解释为什么尾部那个相同的 9 无效。
+
+VS Code 也可从 [WSL 指南](WSL.md) 打开项目实验工作区，在“终端 → 运行任务”里按讲义编号选择。首次使用需构建 Debug，涉及 GGUF 的实验还要准备对应权重，下面的示例使用本机已经安装的完整环境。
+
 ## 第一天的三个观察点
 
 按 [README](../README.md) 准备模型与依赖，再运行下面的命令。仅走 C++ 主线可省略 Python 与学习型模型开关。打开两个终端，一个停在 GDB，一个看源码。调试用 Debug，计时用 Release。

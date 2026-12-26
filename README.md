@@ -31,6 +31,8 @@ $user = if ($env:WSL_USER) { $env:WSL_USER } else { $env:USERNAME }
 & "$env:SystemRoot\System32\wsl.exe" -d Ubuntu -u $user --cd "/home/$user" --exec /bin/bash -lc 'cd ~/src/AdaptiveSpec && build/release/aspec --mode baseline --max-tokens 8 --prompt Hello'
 ```
 
+在交付目录运行 `.\scripts\open-vscode.ps1 -Lab` 可按 00–20 编号选择实验。`python3 scripts/lab.py 10 --gdb` 会在候选验证处停下。
+
 从 Windows 的本地交付目录运行 `.\scripts\open-vscode.ps1` 可以打开 WSL 工作区。`.\scripts\wsl.ps1 'scripts/test.sh release'` 会运行已配置的 Release 套件。[本机访问与跨会话恢复](docs/WSL.md) 说明账户、路径和权限边界。
 
 以下 Bash 片段均在仓库根目录执行，可以作为上方 PowerShell 调用中 `cd ~/src/AdaptiveSpec &&` 后的命令，或在 WSL 的 VS Code 终端使用。
