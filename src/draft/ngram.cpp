@@ -1,6 +1,8 @@
 #include "adaptivespec/draft.hpp"
 #include <algorithm>
+#include <bit>
 #include <tuple>
+#include <utility>
 namespace aspec {
 namespace {
 // 最后两个 ID 无损拼成 64 位键，命中后仍精确验证更长的 token 后缀。
@@ -15,13 +17,15 @@ struct Hit {
     View span(View h) const { return h.subspan(end, count); }
 };
 } // namespace
-NGram::NGram(bool indexed, int order) : indexed_(indexed), order_(order) {
+NGram::NGram(NGramIndex index, int order) : index_(index), order_(order) {
     if (order < 2 || order > 64)
         throw std::invalid_argument("n-gram order must be 2..64");
 }
 void NGram::reset() noexcept {
     next_end_ = 2;
     buckets_.clear();
+    heads_.clear();
+    previous_.clear();
 }
 Choices NGram::propose(View h, int k, int width, const Control& ctl) {
     ctl.check();
@@ -64,9 +68,30 @@ Choices NGram::propose(View h, int k, int width, const Control& ctl) {
         return best.size() == w && best.back().matched == static_cast<size_t>(order_) &&
                best.back().count == cap;
     };
-    if (indexed_) {
-        if (n < next_end_)
-            throw std::logic_error("non-monotonic history; reset draft first");
+    if (index_ != NGramIndex::Scan && n < next_end_)
+        throw std::logic_error("non-monotonic history; reset draft first");
+    if (index_ == NGramIndex::Flat) {
+        // 0 是空链哨兵，合法 end 从 2 起。哈希碰撞时 visit 仍逐个 token 核对，
+        // 因此冲突只影响速度。扩容时利用已有历史重建链表，摊还 O(1) 插入。
+        // 数组每项只占四字节。以 32768 个随机 ID 为例，无需上万次节点分配。
+        if (n > heads_.size()) {
+            const auto cap = std::max<size_t>(64, std::bit_ceil(n));
+            previous_.resize(cap);
+            heads_.assign(cap, 0);
+            next_end_ = 2;
+        }
+        auto bucket = [&](size_t end) {
+            const uint64_t x = pair_key(h, end) * 0x9e3779b97f4a7c15ULL;
+            return (x ^ (x >> 32)) & (heads_.size() - 1);
+        };
+        for (; next_end_ < n; ++next_end_) {
+            auto& head = heads_[bucket(next_end_)];
+            previous_[next_end_] = std::exchange(head, static_cast<uint32_t>(next_end_));
+        }
+        for (uint32_t j = heads_[bucket(n)]; j; j = previous_[j])
+            if (visit(j))
+                break;
+    } else if (index_ == NGramIndex::Map) {
         for (; next_end_ < n; ++next_end_)
             buckets_[pair_key(h, next_end_)].push_back(static_cast<uint32_t>(next_end_));
         const auto it = buckets_.find(pair_key(h, n));

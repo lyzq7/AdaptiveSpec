@@ -1,0 +1,5 @@
+https://stable.repo.amd.com/rocm/core/whl-next/rocm/rocm-10.2.0.tar.gz --hash=sha256:1ed367cf6fcaeb183ac2cb930605320c6486888881b7d523c998f521f328f027
+https://stable.repo.amd.com/rocm/core/whl-next/rocm-sdk-core/rocm_sdk_core-10.2.0-py3-none-linux_x86_64.whl --hash=sha256:0245a694c7551a317a78666f2fc518c87b40d9fb64e2d76f1f0efa165e579428
+https://stable.repo.amd.com/rocm/core/whl-next/rocm-sdk-device-gfx1201/rocm_sdk_device_gfx1201-10.2.0-py3-none-linux_x86_64.whl --hash=sha256:d6934e85db3464238e5e7abd7ada21c7e13e9458bd19e59c3f109080dcb452c9
+https://stable.repo.amd.com/rocm/core/whl-next/rocm-sdk-libraries/rocm_sdk_libraries-10.2.0-py3-none-linux_x86_64.whl --hash=sha256:8b75768f43dc372e1b36dd2fbfe0f82add1d06780a08d09addf445b42366441e
+https://stable.repo.amd.com/rocm/core/whl-next/rocm-sdk-devel/rocm_sdk_devel-10.2.0-py3-none-linux_x86_64.whl --hash=sha256:181a2c0dbf7d99bbdffc6b75540c165931d3246aa0657d09699c9f3a61c304c7

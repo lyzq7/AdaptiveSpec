@@ -51,6 +51,22 @@
       "cacheVariables": {
         "ASPEC_CHECK": "coverage"
       }
+    },
+    {
+      "name": "hip",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ASPEC_DEVICE": "hip"
+      }
+    },
+    {
+      "name": "cuda",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ASPEC_DEVICE": "cuda"
+      }
     }
   ],
   "buildPresets": [
@@ -82,6 +98,16 @@
     {
       "name": "coverage",
       "configurePreset": "coverage",
+      "jobs": 5
+    },
+    {
+      "name": "hip",
+      "configurePreset": "hip",
+      "jobs": 5
+    },
+    {
+      "name": "cuda",
+      "configurePreset": "cuda",
       "jobs": 5
     }
   ],
@@ -139,6 +165,26 @@
     {
       "name": "coverage",
       "configurePreset": "coverage",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "hip",
+      "configurePreset": "hip",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "cuda",
+      "configurePreset": "cuda",
       "output": {
         "outputOnFailure": true
       },

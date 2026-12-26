@@ -1,18 +1,22 @@
 #include "adaptivespec/learned.hpp"
 #include "adaptivespec/engine.hpp"
+#include <cstdlib>
 #include <gtest/gtest.h>
 using namespace aspec;
 namespace {
+Limits limits() {
+    return {512, 32, 4, 6, std::getenv("ASPEC_TEST_GPU") ? 99 : 0};
+}
 constexpr auto target = "models/Qwen3-1.7B-Q8_0.gguf";
 constexpr auto small = "models/Qwen3-0.6B-Q8_0.gguf";
 constexpr auto selector = "models/qwen3-17b-dflash2-q4mix-d2t64k-hQ4_0.gguf";
 } // namespace
 TEST(Learned, RejectWrongPair) {
-    auto b = load_model(small, {512, 32, 4, 6});
+    auto b = load_model(small, limits());
     EXPECT_THROW(dflash2_model(*b, selector), std::invalid_argument);
 }
 TEST(Learned, FeatureInjectionAndRollback) {
-    auto b = load_model(target, {512, 32, 4, 6});
+    auto b = load_model(target, limits());
     auto df = dflash2_model(*b, selector);
     Request req{"abc def ghi abc def ghi abc def ghi abc def ghi abc def ghi abc def ghi abc def ghi "
                 "abc def ghi abc def ghi abc def ghi abc def ghi abc def ghi",
@@ -38,7 +42,7 @@ TEST(Learned, FeatureInjectionAndRollback) {
     EXPECT_EQ(speculative(*b, req, *df, p).ids, ref.ids);
 }
 TEST(Learned, Auxiliary) {
-    auto b = load_model(target, {512, 32, 4, 6});
+    auto b = load_model(target, limits());
     auto aux = auxiliary_model(*b, small);
     Request req{"The compiler generates code for", 18};
     Fixed p(3);

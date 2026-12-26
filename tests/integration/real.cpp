@@ -9,7 +9,9 @@ class Real : public ::testing::Test {
     static inline std::unique_ptr<Backend> model;
     static void SetUpTestSuite() {
         const auto* env = std::getenv("ASPEC_MODEL");
-        model = load_model(env ? env : "models/Qwen3-0.6B-Q8_0.gguf", {2048, 128, 4, 6});
+        model = load_model(env ? env : "models/Qwen3-0.6B-Q8_0.gguf",
+                           {2048, 128, 4, 6, std::getenv("ASPEC_TEST_GPU") ? 99 : 0,
+                            bool(std::getenv("ASPEC_TEST_FLASH"))});
     }
     static void TearDownTestSuite() { model.reset(); }
     void SetUp() override { model->clear(); }

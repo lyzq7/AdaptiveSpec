@@ -77,6 +77,7 @@ Result Session::finish() {
     long pages{}, resident{};
     if (std::ifstream("/proc/self/statm") >> pages >> resident)
         result.rss_kib = resident * (sysconf(_SC_PAGESIZE) / 1024);
+    result.peak_rss_kib = std::max(result.peak_rss_kib, result.rss_kib);
     return std::move(result);
 }
 } // namespace aspec

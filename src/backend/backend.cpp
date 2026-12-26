@@ -22,25 +22,6 @@ Counters Counters::operator-(const Counters& b) const {
     return {calls - b.calls, rows - b.rows, returned - b.returned, forward_ms - b.forward_ms,
             sample_ms - b.sample_ms};
 }
-Token greedy(std::span<const float> scores) {
-    // 第 33、73 讲。argmax(softmax(x)) = argmax(x)，并列取最小词表下标。
-    // -inf 可表示被掩码的词。NaN、+inf 或整行都被屏蔽没有可靠的生成语义。
-    if (scores.empty())
-        throw std::invalid_argument("empty logits");
-    float best = -std::numeric_limits<float>::infinity();
-    Token id = -1;
-    for (size_t i = 0; i < scores.size(); ++i) {
-        if (std::isnan(scores[i]))
-            throw std::runtime_error("NaN logit");
-        if (scores[i] > best) {
-            best = scores[i];
-            id = static_cast<Token>(i);
-        }
-    }
-    if (!std::isfinite(best))
-        throw std::runtime_error("no finite argmax");
-    return id;
-}
 Backend::Backend(Limits config) : limits_(config) {
     limits_.validate();
     scratch_.reserve(config.batch);

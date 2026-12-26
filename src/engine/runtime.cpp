@@ -143,6 +143,7 @@ Json Runner::metadata() const {
               {"kv_bytes_per_token", backend_.kv_bytes_per_token()},
               {"weights_bytes", backend_.weights_bytes()},
               {"vocab_size", backend_.vocab_size()},
+              {"argmax", use_simd() ? "avx2" : "scalar"},
               {"calibration_ms", calibration_ms_}};
     if (profile_)
         j["profile"] = *profile_;

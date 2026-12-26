@@ -1,0 +1,5 @@
+{
+  "model":"models/Qwen3-0.6B-Q8_0.gguf",
+  "limits":{"threads":6,"context":2048,"batch":256,"sequences":4,"gpu_layers":0,"flash":false},
+  "port":8080, "queue":4, "max_output":256, "body_bytes":32768
+}

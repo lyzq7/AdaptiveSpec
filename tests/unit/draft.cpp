@@ -30,13 +30,14 @@ TEST(Draft, RandomDifferential) {
     std::mt19937 rng(725);
     for (int alphabet : {1, 2, 7, 10000}) {
         for (int order : {2, 4, 8, 12}) {
-            NGram ref(false, order), fast(true, order);
+            NGram ref(false, order), fast(true, order), map(NGramIndex::Map, order);
             Tokens h;
             for (int i = 0; i < 500; i++) {
                 h.push_back(static_cast<int>(rng() % alphabet));
                 int k = 1 + static_cast<int>(rng() % 8), w = 1 + static_cast<int>(rng() % 4);
-                EXPECT_EQ(ref.propose(h, k, w), fast.propose(h, k, w))
-                    << "i=" << i << " alphabet=" << alphabet;
+                auto scanned = ref.propose(h, k, w);
+                EXPECT_EQ(scanned, map.propose(h, k, w));
+                EXPECT_EQ(scanned, fast.propose(h, k, w)) << "i=" << i << " alphabet=" << alphabet;
             }
             EXPECT_EQ(fast.indexed_pairs(), h.size() - 2);
         }

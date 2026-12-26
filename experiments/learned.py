@@ -27,10 +27,12 @@ def main():
     p.add_argument("--threads", type=int, default=6)
     p.add_argument("--out", type=Path, default=Path("results/learned"))
     p.add_argument("--exe", default="build/release/aspec")
+    p.add_argument("--gpu-layers", type=int, default=0)
     a = p.parse_args()
     a.out.mkdir(exist_ok=True, parents=True)
     rng = random.Random(825)
     opts = ["--model", MODEL, "--threads", a.threads, "--batch", 32, "--context", 512]
+    opts.extend(["--gpu-layers", a.gpu_layers])
     rows = []
     with (
         Client(*opts, "--draft-model", AUX, exe=a.exe) as aux,

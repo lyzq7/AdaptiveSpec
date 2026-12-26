@@ -51,6 +51,8 @@ struct Row {
     uint32_t mask = 1;
     bool output = true;
 };
+Token greedy_scalar(std::span<const float> logits);
+bool use_simd();
 Token greedy(std::span<const float> logits);
 
 // 一份 Backend 独占上下文、批缓冲和统计，禁止多线程同时使用。传入的 span 只借用

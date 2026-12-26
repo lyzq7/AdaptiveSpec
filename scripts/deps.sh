@@ -6,7 +6,7 @@ device=${DEVICE:-cpu}
 case "$device" in
   cpu) flags=(-DGGML_CUDA=OFF -DGGML_HIP=OFF) ;;
   cuda) flags=(-DGGML_CUDA=ON) ;;
-  hip) flags=(-DGGML_HIP=ON -DAMDGPU_TARGETS="${AMDGPU_TARGETS:-gfx1201}") ;;
+  hip) python3 scripts/hip-hook.py; flags=(-DGGML_HIP=ON -DGGML_CUDA_FA_QUANTS=f16-f16 -DCMAKE_HIP_COMPILER_ROCM_ROOT="$ROCM_PATH" -DCMAKE_HIP_COMPILER="$HIPCXX" -DAMDGPU_TARGETS="${AMDGPU_TARGETS:-gfx1201}") ;;
   *) echo "unknown DEVICE: $device" >&2; exit 2 ;;
 esac
 root="$PWD/.deps/runtime-$device"

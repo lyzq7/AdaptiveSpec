@@ -23,15 +23,20 @@ class DraftGenerator {
     virtual void reset() noexcept = 0;
     virtual Choices propose(View history, int k, int width, const Control& ctl = {}) = 0;
 };
+// 前两个布局保留为可复现的实验对照，默认索引使用两块连续数组。
+enum class NGramIndex { Scan, Map, Flat };
 class NGram final : public DraftGenerator {
   public:
-    explicit NGram(bool indexed = true, int order = 8);
+    explicit NGram(bool indexed = true, int order = 8)
+        : NGram(indexed ? NGramIndex::Flat : NGramIndex::Scan, order) {}
+    explicit NGram(NGramIndex index, int order = 8);
     void reset() noexcept override;
     Choices propose(View history, int k, int width, const Control& ctl = {}) override;
     size_t indexed_pairs() const { return next_end_ - 2; }
 
   private:
-    bool indexed_;
+    NGramIndex index_;
+    std::vector<uint32_t> heads_, previous_;
     int order_;
     size_t next_end_ = 2;
     std::unordered_map<uint64_t, std::vector<uint32_t>> buckets_;

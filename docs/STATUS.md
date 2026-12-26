@@ -23,3 +23,10 @@ results/checks/torch-tree.json（FP64 两层 GQA+RoPE，逐节点 max error 2.55
 
 ## 学习型草稿与数据冻结
 results/checks/phase7.txt 包括 unit、torch、learned、real 四套全过。DFlash2 社区草稿 318bfc12 + 官方 1.7B Q8_0，独立辅助为官方 0.6B。results/learned/{raw.jsonl,summary.json} 五输入三轮 75 次零 ID/停止原因差异。K3 汇总 1.104×、K7 0.981×、树 0.716×、小模型 1.049×，仅代表这组 CPU 配置，尚未证明跨设备收益。benchmark 数据 core-replacement 24、holdout 16、extension 8 已冻结为 benchmarks/SHA256SUMS，原版输入仍不可用。AMD ROCDXG 用户态探测可见 gfx1201，计划实测 HIP。
+
+## 异构初测
+ROCm 10.2 隔离环境识别 RX 9070 XT (gfx1201)，模型日志 .local/hip-first.log 记录 29/29 层，KV 224 MiB。原生 HIP Flash 树路径末位为 17、单路径为 90，results/checks/hip-test.txt 留下失败。关闭 Flash 后真实套件通过，扩大到开发集仍有 42 个与基线不符；关闭融合仍有 40 个。自研 Q8 FP32 激活 + 固定归约使 24 条 × 7 模式完成对照，CPU 同样逐 ID/stop 正确。原始文件 results/checks/{dev-cpu,dev-hip,nofuse-hip,stableq-hip}-fa0.jsonl。数值探针 results/checks/*logits.csv 显示兄弟隔离成立但整行 logits 尚有偏差，继续排查注意力。CPU 测试 2500 组向量及边界通过，results/micro/cpu.csv 记录读取、申请和 argmax 单测。当前执行线程扫描并准备服务。
+
+## 硬件优化与服务
+推理线程 1/2/4/6/8/12/16 各 3 轮×2 输入（results/micro/threads.jsonl），TPOT 中位数分别 41.37/29.72/19.30/16.08/13.23/12.86/1666.36 ms。16 线程严重退化；正式 CPU 实验选 8 线程给调用者留余量。results/micro/simd.jsonl 交错 56 次输出一致，采样 196.57→35.24 ms，端到端 15058.53→14984.64 ms。两数组哈希替换逐节点分配，results/micro/indices.csv 405 条三实现校验相同，cpu-v2.csv 32K/256 查询普通 new 从 45063 次到 680 次。GPU 固定归约 Q8 和两处 GQA 点积接入后，results/checks/stable-logits.csv 471 组全行误差均为 0；仍需复测整套及 GPU 微测。
+HTTP 只监听 IPv4 回环，独占线程、等待计时器、断连与主动取消、状态码、闭合统计。results/checks/dispatcher.txt 28 tests 通过，含 12×40 模拟并发。results/service/release.json 初测四客户端 28 个正确响应，含另行注入取消 8、超时 2、非法长度 1、背压及重号；关闭时队列为空，守恒。下一步 GPU 与多序列实验、全量公正评测。

@@ -4,17 +4,20 @@
 #include <array>
 #include <bit>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
 
 namespace aspec {
 namespace {
 // 第 123、124 讲。静态运行时在首个模型加载时初始化，在所有请求与模型销毁后清理。
-// 后端日志仅保留错误，避免污染 stdout 上的 JSONL 以及输出用户输入。
+// 默认由 CLI / HTTP 序列化错误，避免泄露模型路径和把协作式取消误报为后端故障。
 struct Runtime {
     Runtime() {
         llama_log_set(
             [](ggml_log_level level, const char* msg, void*) {
-                if (level == GGML_LOG_LEVEL_ERROR)
+                static const bool verbose = std::getenv("ASPEC_LLAMA_VERBOSE") != nullptr;
+                (void)level;
+                if (verbose)
                     std::fputs(msg, stderr);
             },
             nullptr);
