@@ -39,7 +39,8 @@ Args parse(int argc, char** argv) {
                    "baseline|fixed|acceptance|cost|hardware|tree]\n"
                    "  --max-tokens N --k N --width N --threads N --context N --batch N --sequences N "
                    "--gpu-layers N --hip-argmax --timeout-ms N\n"
-                   "  --trace --stream --tokenize --flash --scan --no-gate --calibrate --jsonl (stdin) "
+                   "  --trace --stream --tokenize --flash --scan --no-gate --min-match 2..8 "
+                   "--calibrate --jsonl (stdin) "
                    "--replay "
                    "(stdin)\n";
             std::exit(0);
@@ -84,6 +85,8 @@ Args parse(int argc, char** argv) {
         else if (key == "--threads" || key == "--batch" || key == "--context" ||
                  key == "--gpu-layers" || key == "--sequences")
             args.limits[key == "--gpu-layers" ? "gpu_layers" : key.substr(2)] = Json::parse(value);
+        else if (key == "--min-match")
+            args.task["min_match"] = Json::parse(value);
         else if (key == "--width")
             args.task["width"] = Json::parse(value);
         else if (key == "--max-tokens" || key == "--k" || key == "--timeout-ms")

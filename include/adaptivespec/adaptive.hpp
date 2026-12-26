@@ -20,6 +20,7 @@ struct Tuning {
     int cooldown = 5;
     double hysteresis = 0.07;
     bool gate = true;
+    int min_match = 2; // 硬件策略对历史草稿所需的最短后缀，默认保持原规则。
 };
 // 一个请求一个策略实例，观测发生在提交后，决策只能看到过去的样本。
 // 第 70、72、96、130、131 讲。每个动作保存最近 12 轮的总时长和有效产出，

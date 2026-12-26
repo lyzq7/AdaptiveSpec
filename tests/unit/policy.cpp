@@ -127,3 +127,22 @@ TEST(Policy, MemoryLimitAlsoAppliesDuringExploration) {
         p.observe(sample(d.k, d.k, 10));
     }
 }
+
+TEST(Policy, OptionalMinimumSuffixIsStrict) {
+    Tuning tuning;
+    tuning.min_match = 3;
+    const Profile profile{16, 512, 6, 0, {10, 14, 19, 27}, {13, 21, 38, 55}};
+    Adaptive optional(Strategy::Hardware, profile, tuning), normal(Strategy::Hardware, profile);
+    Round r = sample(4, 0, 18);
+    r.reason = "explore";
+    r.candidate = 4;
+    r.match = 2;
+    EXPECT_GT(normal.limit(r), 0);
+    EXPECT_EQ(optional.limit(r), 0);
+    r.match = 3;
+    EXPECT_EQ(optional.limit(r), normal.limit(r));
+    EXPECT_GT(optional.limit(r), 0);
+    EXPECT_THROW(Adaptive(Strategy::Acceptance, {}, tuning), std::invalid_argument);
+    tuning.min_match = 9;
+    EXPECT_THROW(Adaptive(Strategy::Hardware, profile, tuning), std::invalid_argument);
+}

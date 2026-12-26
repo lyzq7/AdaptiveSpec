@@ -107,6 +107,7 @@ TEST(Runtime, ReplayStopsAndLegacySchema) {
     auto j = r.run(task);
     j.erase("schema");
     j.erase("gate");
+    j.erase("min_match");
     for (auto& row : j["trace"])
         row.erase("candidate");
     EXPECT_EQ(replay(j)["verified_rounds"], j["trace"].size());
@@ -114,4 +115,34 @@ TEST(Runtime, ReplayStopsAndLegacySchema) {
     EXPECT_EQ(replay(r.run(task))["verified_rounds"], 0);
     b.predict = [](View h) { return h.size() == 4 ? 256 : 1; };
     EXPECT_EQ(replay(r.run(task))["verified_rounds"], 1);
+}
+
+TEST(Runtime, MinimumSuffixReplay) {
+    Fake b;
+    Runner runner(b);
+    const Json seed = {{"mode", "hardware"}, {"prompt", "abcd"}, {"min_match", 3}, {"trace", true}};
+    for (auto bad : {Json{{"min_match", 1}}, Json{{"min_match", 9}}, Json{{"min_match", 2.5}},
+                     Json{{"mode", "fixed"}}, Json{{"gate", false}}}) {
+        auto j = seed;
+        j.update(bad);
+        EXPECT_THROW(parse_task(j), std::invalid_argument);
+    }
+    const auto task = parse_task(seed);
+    auto actual = runner.run(task);
+    EXPECT_EQ(actual["min_match"], 3);
+    EXPECT_EQ(actual["ids"], baseline(b, task.request).ids);
+    EXPECT_EQ(replay(actual)["verified_rounds"], actual["trace"].size());
+    for (const auto& row : actual["trace"])
+        if (row["match"] == 2) {
+            EXPECT_EQ(row["proposed"], 0);
+        }
+    auto invalid = actual;
+    invalid["draft"] = "dflash2";
+    EXPECT_THROW(replay(invalid), std::invalid_argument);
+    invalid = actual;
+    invalid["min_match"] = 0;
+    EXPECT_THROW(replay(invalid), std::invalid_argument);
+    NGram ext;
+    Runner other(b, &ext);
+    EXPECT_THROW(other.run(task), std::invalid_argument);
 }

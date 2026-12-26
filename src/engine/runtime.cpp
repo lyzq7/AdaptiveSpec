@@ -84,6 +84,7 @@ Json report(const Result& r, const Task& task) {
               {"k", task.k},
               {"indexed", task.indexed},
               {"gate", task.gate},
+              {"min_match", task.min_match},
               {"schema", 2},
               {"ids", r.ids},
               {"text", r.text},
@@ -105,7 +106,8 @@ int integer(const Json& data, std::string_view key, int fallback, int low, int h
     return value.get<int>();
 }
 Task parse_task(const Json& j) {
-    keys(j, {"prompt", "mode", "k", "max_tokens", "indexed", "timeout_ms", "trace", "width", "gate"});
+    keys(j, {"prompt", "mode", "k", "max_tokens", "indexed", "timeout_ms", "trace", "width", "gate",
+             "min_match"});
     Task t;
     t.request.prompt = j.at("prompt").get<std::string>();
     if (t.request.prompt.empty() || t.request.prompt.size() > 1048576)
@@ -120,6 +122,9 @@ Task parse_task(const Json& j) {
         if (j.contains(key) && !j.at(key).is_boolean())
             throw std::invalid_argument("expected boolean");
     t.gate = j.value("gate", true);
+    t.min_match = integer(j, "min_match", 2, 2, 8);
+    if (t.min_match != 2 && (t.mode != "hardware" || !t.gate))
+        throw std::invalid_argument("minimum match requires hardware gating");
     t.indexed = j.value("indexed", true);
     t.trace = j.value("trace", false);
     t.timeout_ms = integer(j, "timeout_ms", 60000, 1, 3600000);
@@ -173,6 +178,9 @@ Json Runner::run(const Task& task, Control ctl) {
     const auto start = Clock::now();
     ctl.deadline = std::min(ctl.deadline, start + std::chrono::milliseconds(task.timeout_ms));
     ctl.check();
+    if (task.min_match != 2 &&
+        (draft_ || task.mode != "hardware" || !task.gate || task.min_match < 2 || task.min_match > 8))
+        throw std::invalid_argument("minimum match requires a gated n-gram hardware policy");
     if (backend_.limits().hip_argmax &&
         (draft_ || task.mode == "tree" || (task.mode == "fixed" && task.k > 8)))
         throw std::invalid_argument("hip_argmax accepts only linear n-gram with k <= 8 or baseline");
@@ -190,6 +198,7 @@ Json Runner::run(const Task& task, Control ctl) {
             auto mode = strategy(task.mode);
             Tuning tuning;
             tuning.gate = task.gate;
+            tuning.min_match = task.min_match;
             Adaptive policy(mode, mode == Strategy::Hardware ? profile(ctl) : Profile{}, tuning);
             result = speculative(backend_, task.request, generator, policy, ctl);
         }
@@ -232,6 +241,10 @@ Json replay(const Json& j) {
     }
     Tuning tuning;
     tuning.gate = j.value("gate", false);
+    // 早期 schema 中无 min_match，使用原始的双项后缀下限。
+    tuning.min_match = integer(j, "min_match", 2, 2, 8);
+    if (tuning.min_match != 2 && j.value("draft", "") != "ngram")
+        throw std::invalid_argument("invalid match filter for draft type");
     Adaptive policy(mode, p, tuning);
     size_t n = 0;
     if (!j.at("trace").is_array() || j.at("trace").size() > 131072)

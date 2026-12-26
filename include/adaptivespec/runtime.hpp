@@ -15,6 +15,7 @@ struct Task {
     bool indexed = true;
     bool gate = true;
     bool trace = false;
+    int min_match = 2;
 };
 Task parse_task(const Json& data);
 Limits parse_limits(const Json& data);

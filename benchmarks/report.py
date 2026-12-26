@@ -100,7 +100,7 @@ def device(folder, output):
     body = [
         f"## {label} 数据",
         f"{meta['threads']} 个推理线程，加载事件 {meta['load_ms']:.1f} ms，首次标定 {calib:.1f} ms。硬件策略和贪心每次平均相差 {saving:.2f} ms，正值表示节省。{amortization}这是估算，不含首次文件缓存和其他启动波动。",
-        f"按整组总时长，{NAMES[winner]}的点估计最高，为 {whole[winner]['speedup']:.4f}×。下表区间均对贪心计算，不能用点估计的微小差异断言两个自适应方法有显著优劣。",
+        f"按整组总时长，点估计最高的是{NAMES[winner]}，为 {whole[winner]['speedup']:.4f}×。下表区间均对贪心计算，不能用点估计的微小差异断言两个自适应方法有显著优劣。",
         f"![{label} 总体对照](evidence/{folder.name}/overview.png)",
         "### 请求耗时与产出",
         "时延以毫秒计。每种模式 "

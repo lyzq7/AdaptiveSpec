@@ -34,7 +34,13 @@ def args():
     p.add_argument("--context", type=int, default=4096)
     p.add_argument("--seed", type=int, default=20261226)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--ablation", action="store_true", help="开发集三模式短后缀消融")
+    tests = p.add_mutually_exclusive_group()
+    tests.add_argument(
+        "--ablation", action="store_true", help="开发集三模式收益筛选消融"
+    )
+    tests.add_argument(
+        "--match-ablation", action="store_true", help="仅开发集，对照双项和三项后缀下限"
+    )
     p.add_argument("--quick", action="store_true", help="开发集两条输入供冒烟验证")
     p.add_argument("--original", type=Path, help="导入后本地未跟踪的 24 条原集")
     a = p.parse_args()
@@ -42,7 +48,7 @@ def args():
         a.threads = 8 if a.device == "cpu" else 4
     if a.repeats < 1 or not 1 <= a.tokens < a.context:
         p.error("invalid repeats or token budget")
-    if a.original and (a.quick or a.ablation):
+    if a.original and (a.quick or a.ablation or a.match_ablation):
         p.error("original data is evaluation-only")
     if any(
         k in os.environ
@@ -111,7 +117,7 @@ def get_data(a):
         return [dict(item, split="original") for item in data]
     splits = (
         ["core-replacement"]
-        if a.ablation or a.quick
+        if a.ablation or a.quick or a.match_ablation
         else ["core-replacement", "holdout", "extension"]
     )
     data = [dict(item, split=s) for s in splits for item in inputs(s)]
@@ -146,6 +152,12 @@ def main():
             "hardware": MODES["hardware"],
         }
     )
+    if a.match_ablation:
+        variants = {
+            "baseline": MODES["baseline"],
+            "hardware": MODES["hardware"],
+            "min3": {"mode": "hardware", "min_match": 3},
+        }
     model = "models/Qwen3-0.6B-Q8_0.gguf"
     exe = f"build/{'release' if a.device == 'cpu' else a.device}/aspec"
     opts = [

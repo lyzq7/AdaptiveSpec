@@ -43,7 +43,8 @@ build/release/aspec --mode tree --k 4 --width 3 --prompt 'The color is red. The 
 |`timeout_ms`|`--timeout-ms`|默认 60000，允许 1 到 3600000。服务按入队后总时间判断|
 |`trace`|`--trace`|默认 false，收集并返回每轮观测。baseline 的轮次数组为空|
 |`indexed`|`--scan`|默认 true，设 false 改用线性历史扫描|
-|`gate`|`--no-gate`|默认 true，设 false 关闭硬件策略的后缀证据筛选|
+| `gate` | `--no-gate` |默认 true，设 false 关闭硬件策略的后缀证据筛选|
+|`min_match`|`--min-match`|默认 2，可设 2–8 的整数。高于 2 只支持开启 gate 的 hardware 历史草稿。可用来量化短后缀误猜的代价|
 
 ```bash
 printf '%s\n' '{"prompt":"1, 2, 3,","mode":"baseline","max_tokens":8}' \

@@ -65,6 +65,7 @@ def main():
         check(all(type(x) is int and x >= 0 for x in tokens["ids"]), tokens)
         run("--stream", "--tokenize", "--prompt", prompt, expect=1)
         run("--replay", "--tokenize", expect=1)
+        run("--mode", "cost", "--min-match", "3", "--prompt", prompt, expect=1)
         data = [
             {"prompt": prompt, "max_tokens": 7, "mode": "hardware", "trace": True},
             {"prompt": "", "mode": "bad"},

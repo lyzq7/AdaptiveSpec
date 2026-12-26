@@ -35,6 +35,9 @@ Adaptive::Adaptive(Strategy strategy, Profile profile, Tuning tuning)
     if (tuning.residence < 1 || tuning.explore_every < tuning.residence || tuning.cooldown < 1 ||
         !(tuning.hysteresis >= 0 && tuning.hysteresis < 1))
         throw std::invalid_argument("policy tuning");
+    if (tuning.min_match < 2 || tuning.min_match > 8 ||
+        (tuning.min_match > 2 && (strategy != Strategy::Hardware || !tuning.gate)))
+        throw std::invalid_argument("minimum match requires hardware gating");
     if (strategy == Strategy::Hardware)
         profile_.validate();
 }
@@ -126,6 +129,11 @@ Decision Adaptive::decide(Situation s) {
 int Adaptive::limit(const Round& r) const {
     if (strategy_ != Strategy::Hardware || !tuning_.gate || r.match < 2 || !r.candidate)
         return r.candidate;
+    // 单独消融短后缀的价值。两项相同可能只是换行和缩进，也可能是很强的重复证据。
+    // 条件只读取本轮已知的匹配长度，绝不依据输入类别或目标预测调整。筛掉的项
+    // 仍计入 candidate，所以回放能区分“没有匹配”和“有匹配但主动放弃验证”。
+    if (r.match < tuning_.min_match)
+        return 0;
     const auto evidence = evidence_[band(r.match)];
     const double prior = std::clamp(.30 + .08 * r.match, .35, .94);
     const double p = (5 * prior + evidence.hits) / (5 + evidence.hits + evidence.misses);

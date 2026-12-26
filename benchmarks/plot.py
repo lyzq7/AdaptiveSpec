@@ -28,6 +28,7 @@ PALETTE = {
     "cost": "#755DA3",
     "acceptance": "#4E5E8C",
     "ungated": "#536A9F",
+    "min3": "#B26526",
 }
 FONT = Path("/mnt/c/Windows/Fonts/msyh.ttc")
 zh = FONT.exists()
@@ -65,6 +66,7 @@ def name(k):
         "acceptance": tr("接受率", "Acceptance"),
         "cost": tr("实测成本", "Cost"),
         "ungated": tr("关闭筛选", "Gate off"),
+        "min3": tr("后缀 ≥ 3", "Match ≥ 3"),
     }.get(k, k.replace("fixed", "K = "))
 
 
