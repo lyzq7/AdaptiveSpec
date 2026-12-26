@@ -1,0 +1,34 @@
+#include "adaptivespec/runtime.hpp"
+#include "../fake.hpp"
+#include <gtest/gtest.h>
+using namespace aspec;
+TEST(Runtime, InputValidation) {
+    for (auto raw : {R"({"prompt":"","mode":"baseline"})", R"({"prompt":"x","max_tokens":2.3})",
+                     R"({"prompt":"x","k":18446744073709551615})", R"({"prompt":"x","mode":"h"})",
+                     R"({"prompt":"x","k":-1})", R"({"prompt":"x","wat":1})", "[]"})
+        EXPECT_THROW(parse_task(Json::parse(raw)), std::invalid_argument) << raw;
+    EXPECT_THROW(parse_task(Json::object()), Json::exception);
+    EXPECT_THROW(parse_limits({{"threads", 0}}), std::invalid_argument);
+    EXPECT_EQ(parse_limits({{"threads", 1}, {"context", 128}}).batch, 128);
+    EXPECT_EQ(error_report(Interrupted(true))["error"], "timeout");
+    EXPECT_EQ(error_report(Interrupted(false))["error"], "cancelled");
+    EXPECT_EQ(error_report(std::bad_alloc())["error"], "resource");
+    EXPECT_EQ(error_report(std::length_error("ctx"))["error"], "context");
+    EXPECT_EQ(error_report(std::runtime_error("x"))["error"], "engine");
+    EXPECT_EQ(error_report(std::invalid_argument("x"))["error"], "invalid");
+}
+TEST(Runtime, RoundTrip) {
+    Fake b;
+    Runner runner(b);
+    for (auto name : {"baseline", "fixed", "hardware", "acceptance", "cost"}) {
+        auto task = parse_task({{"mode", name}, {"prompt", "foo"}, {"trace", true}});
+        auto j = Json::parse(serialize(runner.run(task)));
+        EXPECT_EQ(j["generated"], task.request.max_tokens);
+        EXPECT_EQ(j["ids"], baseline(b, task.request).ids);
+        if (task.mode == "baseline" || task.mode == "fixed")
+            continue;
+        EXPECT_EQ(replay(j)["verified_rounds"], j["trace"].size());
+        j["trace"][0]["reason"] = "changed";
+        EXPECT_THROW(replay(j), std::invalid_argument);
+    }
+}

@@ -49,3 +49,90 @@ TEST_F(Real, RecomputeVsIncremental) {
         model->clear();
     }
 }
+
+#include "adaptivespec/cache.hpp"
+TEST_F(Real, ManyRollbacksAndRebuild) {
+    const auto ref = baseline(*model, {"A sequence of prime numbers: 2, 3, 5,", 22});
+    ASSERT_GE(ref.ids.size(), 9u);
+    auto p = model->tokenize("A sequence of prime numbers: 2, 3, 5,");
+    KVCache cache(*model);
+    cache.adopt_prefill(p, model->ingest(p, 0));
+    size_t i = 1;
+    for (int cycle = 0; i < ref.ids.size(); ++cycle) {
+        const size_t n = std::min<size_t>(cycle % 4, ref.ids.size() - i - 1);
+        Tokens draft(ref.ids.begin() + i, ref.ids.begin() + i + n);
+        draft.push_back((ref.ids[i + n] + 1) % model->vocab_size());
+        draft.push_back(1);
+        auto rows = cache.stage(draft);
+        for (size_t j = 0; j <= n; j++)
+            ASSERT_EQ(rows[j], ref.ids[i + j]) << cycle << " / " << j;
+        cache.settle(n, rows[n]);
+        i += n + 1;
+        ASSERT_EQ(cache.committed(), p.size() + i);
+        ASSERT_EQ(cache.computed() + 1, static_cast<int>(cache.committed()));
+        if (cycle % 3 == 1)
+            cache.rebuild();
+    }
+    EXPECT_EQ(cache.committed(), p.size() + ref.ids.size());
+    cache.truncate(p.size());
+    cache.reset();
+    EXPECT_EQ(model->past(), 0);
+}
+TEST_F(Real, FixedMatchesAndBatches) {
+    NGram draft;
+    bool multi = false, accepted = false, rejected = false;
+    for (auto input : {"int value = 1;\nint value = 2;\nint value = 3;\nint value =",
+                       "一二三四五，一二三四五，一二三四五，一二",
+                       "The capital of France is Paris. The capital of France is",
+                       "a b c d e f g h i j k l m n o p q r s t\na b c d e f g h i j k l m"}) {
+        const auto ref = baseline(*model, {input, 28});
+        for (int k : {2, 4, 8}) {
+            Fixed f(k);
+            auto r = speculative(*model, {input, 28}, draft, f);
+            EXPECT_EQ(r.ids, ref.ids) << input << " k=" << k;
+            EXPECT_EQ(r.stop, ref.stop);
+            EXPECT_EQ(r.target.calls, r.prefill_calls + static_cast<int64_t>(r.rounds.size()));
+            int sum = 0;
+            for (auto& step : r.rounds) {
+                multi |= step.rows >= 3;
+                accepted |= step.accepted > 0;
+                rejected |= step.rejected;
+                sum += step.rows;
+            }
+            EXPECT_EQ(r.target.rows, r.prompt_tokens + sum);
+        }
+    }
+    EXPECT_TRUE(multi);
+    EXPECT_TRUE(accepted);
+    EXPECT_TRUE(rejected);
+}
+#include "adaptivespec/adaptive.hpp"
+TEST_F(Real, AdaptivePolicy) {
+    auto p = calibrate(*model, 3);
+    for (auto v : {p.short_ms, p.long_ms}) {
+        std::cout << "ms: ";
+        for (auto ms : v)
+            std::cout << ms << ' ';
+        std::cout << std::endl;
+    }
+    NGram d;
+    Request req{"foo bar baz foo bar baz foo bar baz foo bar baz", 48};
+    auto ref = baseline(*model, req);
+    for (auto s : {Strategy::Acceptance, Strategy::Cost, Strategy::Hardware}) {
+        Adaptive policy(s, p);
+        auto actual = speculative(*model, req, d, policy);
+        EXPECT_EQ(actual.ids, ref.ids);
+        EXPECT_EQ(actual.stop, ref.stop);
+        Adaptive replay(s, p);
+        bool switched = false;
+        int first = actual.rounds.at(0).requested;
+        for (auto& r : actual.rounds) {
+            auto action = replay.decide({r.context, r.remaining, r.free_ratio});
+            EXPECT_EQ(action.k, r.requested);
+            EXPECT_EQ(action.reason, r.reason);
+            switched |= r.requested != first;
+            replay.observe(r);
+        }
+        EXPECT_TRUE(switched);
+    }
+}

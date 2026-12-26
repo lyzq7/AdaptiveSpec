@@ -1,0 +1,130 @@
+#include "adaptivespec/runtime.hpp"
+#include <fstream>
+#include <iostream>
+using namespace aspec;
+namespace {
+struct Args {
+    std::string model = "models/Qwen3-0.6B-Q8_0.gguf";
+    Json limits = Json::object(), task = Json::object();
+    bool lines = false, replaying = false, stream = false, calibrate = false;
+};
+Args parse(int argc, char** argv) {
+    Args args;
+    std::vector<std::pair<std::string, std::string>> options;
+    for (int i = 1; i < argc; i++) {
+        std::string key = argv[i];
+        if (key == "--jsonl")
+            args.lines = true;
+        else if (key == "--stream")
+            args.stream = true;
+        else if (key == "--replay")
+            args.replaying = true;
+        else if (key == "--calibrate")
+            args.calibrate = true;
+        else if (key == "--trace" || key == "--flash" || key == "--scan")
+            options.emplace_back(key, "");
+        else if (key == "--help") {
+            std::cout
+                << "aspec [--config FILE] [--model GGUF] --prompt TEXT [--mode "
+                   "baseline|fixed|acceptance|cost|hardware]\n"
+                   "  --max-tokens N --k N --threads N --context N --batch N --sequences N "
+                   "--gpu-layers N\n"
+                   "  --trace --stream --flash --scan --calibrate --jsonl (stdin) --replay (stdin)\n";
+            std::exit(0);
+        } else {
+            if (++i == argc)
+                throw std::invalid_argument("missing value for " + key);
+            if (key == "--config") {
+                Json j = Json::parse(std::ifstream(argv[i]));
+                if (!j.is_object())
+                    throw std::invalid_argument("config must be an object");
+                for (const auto& [k, _] : j.items())
+                    if (k != "model" && k != "limits" && k != "request")
+                        throw std::invalid_argument("unknown config field " + k);
+                args.model = j.value("model", args.model);
+                args.limits = j.value("limits", Json::object());
+                args.task = j.value("request", Json::object());
+                if (!args.task.is_object())
+                    throw std::invalid_argument("request defaults must be an object");
+            } else
+                options.emplace_back(key, argv[i]);
+        }
+    }
+    for (auto& [key, value] : options) {
+        if (key == "--model")
+            args.model = value;
+        else if (key == "--trace")
+            args.task["trace"] = true;
+        else if (key == "--scan")
+            args.task["indexed"] = false;
+        else if (key == "--flash")
+            args.limits["flash"] = true;
+        else if (key == "--mode" || key == "--prompt")
+            args.task[key.substr(2)] = value;
+        else if (key == "--threads" || key == "--batch" || key == "--context" ||
+                 key == "--gpu-layers" || key == "--sequences")
+            args.limits[key == "--gpu-layers" ? "gpu_layers" : key.substr(2)] = Json::parse(value);
+        else if (key == "--max-tokens" || key == "--k" || key == "--timeout-ms")
+            args.task[key == "--k"            ? "k"
+                      : key == "--timeout-ms" ? "timeout_ms"
+                                              : "max_tokens"] = Json::parse(value);
+        else
+            throw std::invalid_argument("unrecognized option " + key);
+    }
+    return args;
+}
+} // namespace
+int main(int argc, char** argv) {
+    try {
+        const auto args = parse(argc, argv);
+        std::unique_ptr<Backend> backend;
+        std::unique_ptr<Runner> runner;
+        if (!args.replaying) {
+            auto c = parse_limits(args.limits);
+            const auto start = Clock::now();
+            backend = load_model(args.model, c);
+            runner = std::make_unique<Runner>(*backend);
+            std::cerr << serialize({{"event", "loaded"},
+                                    {"ms", elapsed_ms(start)},
+                                    {"device", runner->metadata()}})
+                      << '\n';
+            if (args.calibrate) {
+                runner->profile();
+                std::cerr << serialize({{"event", "calibrated"}, {"device", runner->metadata()}})
+                          << '\n';
+            }
+        }
+        auto handle = [&](const Json& input) {
+            if (args.replaying)
+                return replay(input);
+            auto merged = args.task;
+            merged.update(input);
+            auto task = parse_task(merged);
+            if (args.stream)
+                task.request.emit = [](Token id) {
+                    std::cout << serialize({{"event", "token"}, {"id", id}}) << std::endl;
+                };
+            return runner->run(task);
+        };
+        if (args.lines || args.replaying) {
+            std::string s;
+            bool errors = false;
+            while (std::getline(std::cin, s)) {
+                try {
+                    auto j = Json::parse(s);
+                    if (!j.is_object())
+                        throw std::invalid_argument("expected one object per line");
+                    std::cout << serialize(handle(j)) << std::endl;
+                } catch (const std::exception& e) {
+                    std::cout << serialize(error_report(e)) << std::endl;
+                    errors = true;
+                }
+            }
+            return errors ? 2 : 0;
+        }
+        std::cout << serialize(handle(Json::object())) << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << serialize(error_report(e)) << '\n';
+        return 1;
+    }
+}

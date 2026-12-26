@@ -15,6 +15,8 @@ ARCHIVES = {
     "httplib": ("yhirose/cpp-httplib", "v0.28.0", "ccb32f9832c906d571f61794f453223dbb724ba738265551e3cd28ca325b529d"),
 }
 MODELS = {
+    "dflash2": ("oneiron-dev/Qwen3-1.7B-DFlash2-GGUF", "318bfc12faa23bc1b434592ca22c9df1552d9fb3","qwen3-17b-dflash2-q4mix-d2t64k-hQ4_0.gguf","ab0bea0d40c34f8ebf13301d1d5095de69d3795c197e7f64d495b3abc0b4d76f"),
+    "large": ("Qwen/Qwen3-1.7B-GGUF", "90862c4b9d2787eaed51d12237eafdfe7c5f6077","Qwen3-1.7B-Q8_0.gguf","061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a"),
     "target": ("Qwen/Qwen3-0.6B-GGUF", "23749fefcc72300e3a2ad315e1317431b06b590a","Qwen3-0.6B-Q8_0.gguf","9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"),
 }
 

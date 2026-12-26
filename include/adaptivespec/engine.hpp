@@ -1,5 +1,7 @@
 #pragma once
 #include "adaptivespec/backend.hpp"
+#include "adaptivespec/draft.hpp"
+#include "adaptivespec/policy.hpp"
 #include <functional>
 
 namespace aspec {
@@ -18,8 +20,10 @@ struct Result {
     double ttft_ms{}, latency_ms{}, cpu_ms{}, prefill_ms{};
     int64_t rss_kib{}, peak_rss_kib{};
     Counters target;
+    std::vector<Round> rounds;
     double tpot_ms() const;
     double tps() const;
 };
 Result baseline(Backend&, const Request&, const Control& ctl = {});
+Result speculative(Backend&, const Request&, DraftGenerator&, Policy&, const Control& ctl = {});
 } // namespace aspec
