@@ -46,6 +46,15 @@ build/release/aspec --config configs/cpu.json --prompt 'red green blue red green
 
 `--stream` 发送 token ID 事件，`--jsonl` 让权重驻留并逐行推理。硬件策略首次标定有额外开销，`--calibrate` 可把它放到启动阶段。命令行做原始文本补全。只想体验 CPU 时，无需 ROCm、独立草稿或 PyTorch。
 
+## 不加载权重检查实验
+
+当前 WSL 工作区已包含本机测量。在解压的源码目录中，先将证据包解压到同一根目录，使 `results/` 与 `benchmarks/` 并列。使用 CPython 3.14 标准库即可核对随附数据。验证原理、故障注入与另选结果目录见[实验记录](docs/experiments.md)。
+
+```bash
+python3 -B benchmarks/verify_delivery.py
+python3 -B tests/correctness/evidence_test.py -v
+```
+
 ## 从干净目录构建
 
 实测环境为 WSL2 Ubuntu 26.04 x86-64。要求 C++20、CMake ≥3.25、Ninja、具有安全 tar 解压过滤器的 Python 3.11+、curl 和常用构建工具。可选的锁定 Python 全套环境针对 CPython 3.14 x86-64。网络用于首次拉取公开源码与模型。后续推理使用本地文件。

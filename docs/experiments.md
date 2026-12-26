@@ -260,3 +260,19 @@ for device in ("cpu", "hip"):
     pair = aggregate(ref, [r for r in rows if r["variant"] == "min3"])
     print(device, {k: pair[k] for k in ("speedup", "ci_low", "ci_high", "paired_wins")})
 ```
+
+## 不用模型的整包核对
+
+将证据压缩包中的 `results/` 放到**新解压**的源码根目录，或者把已有的证据目录作为 `--root` 参数传入。在本机原始工作区可以直接运行。不要将证据覆盖到自己的实验目录。
+
+```bash
+python3 -B benchmarks/verify_delivery.py
+python3 -B tests/correctness/evidence_test.py -v
+# 若已有本机 Release，可再用当前 C++ 决策器逐轮重放
+python3 -B benchmarks/verify_delivery.py --replay-exe build/release/aspec
+```
+
+- [离线程序](../benchmarks/verify_delivery.py) 对准这一次交付。推荐使用同版本 CPython 3.14。它校验公开输入列表和散列、模型指纹、版本、策略参数、预期样本数、交错次序、三种原始格式、同设备 ID 和 stop、各分组汇总、图表副本和基准报告。另检查学习型实验、设备采样、服务、自有 C++ 核心行数和两份全词表探针输出。临时报告在系统临时目录中生成。
+- 不指定可执行文件时核对的是日志和已保存的回放结果。指定 `--replay-exe` 才会让当前 C++ 引擎从头重做策略决策，两种方式都不加载权重。数值探针的原始 CSV 记录的是逐行比较的统计量，重新得到全部浮点数需要加载模型重做实验。
+- [故障注入测试](../tests/correctness/evidence_test.py) 只改临时副本。覆盖原始文件多出一个字节、实验名与实际设置不符、总表正确但分类速度被改动、top-1 相同但 logits 不同，以及覆盖率分子不等于分文件之和。
+- 早期 `results/ablation/hip/manifest.json` 明确记录 `dirty=true`。该轮用于探索筛选器，无法只凭 `4bcbc70` 还原全部工作区差异。它的模型和引擎散列、测量记录、次序与回放保留。正式七模式、设备端归约和短匹配实验均各有独立的 clean 提交。1.7B 对照记录了模型和二进制散列，未记录完整源码提交。
