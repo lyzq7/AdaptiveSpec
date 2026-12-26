@@ -58,6 +58,8 @@ E 代表模型的任一 EOG。`accepted` 只数猜中的项，`emitted=accepted+
 
 用 `print d`、`print p` 和 `print room` 确认输入，`next` 走到第一次分歧，`finish` 观察返回的 `Verdict`。再次进入时是首位拒绝，接下来是全收。
 
+在本机用 `python3 scripts/lab.py 10 --gdb`，第一次执行 `finish` 后看到 `accepted = 1`、`next` 的 `contained value = 3`、`rejected = true`。不要把 `accepted` 当成最终输出数。回到调用者时还要提交一个修正项，所以这一轮总共新增 2 项。想一次把剩余分支跑完，依次执行 `disable breakpoints`、`continue`、`quit`。
+
 ```bash
 build/debug/unit_tests --gtest_filter=Verify.ShiftAndBudget
 gdb -q -ex 'break aspec::verify' -ex run --args build/debug/unit_tests --gtest_filter=Verify.ShiftAndBudget

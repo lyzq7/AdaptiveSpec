@@ -31,6 +31,9 @@ def gdb_args(symbol, argv):
         "gdb",
         "-q",
         "-nx",
+        # 项目 Debug 二进制已有本地符号，交互会话也无需询问或查询外部符号站。
+        "-iex",
+        "set debuginfod enabled off",
         "-iex",
         "set disable-randomization off",
         "-ex",

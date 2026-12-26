@@ -86,3 +86,6 @@ results/match 共 432 条，零 ID 或停止原因差异，两设备共 10849 �
 ## 工作区与核心质量复验
 WSL2 仍位于 D 盘。本机 VS Code 成功打开 Ubuntu 工作区的学习路线和 verify.cpp，当前受限模式保留。Ubuntu 端 C++ 扩展安装完成。4 个 GDB/MI 配置和 21 个命令行 GDB 断点全部命中并正常退出。未替使用者授权目录信任或实测受限模式下的 F5。
 Release、Debug、ASan、UBSan 与 Coverage 各过 10 个 CTest；TSan 核心 41 项通过。核心行覆盖 1770/1868，函数 185/189，分支 2489/4293；加 apps 后行覆盖 2053/2190。clang-tidy 对纳入范围的代码未报需要处理的诊断，非项目头文件仍有被默认过滤的提示。WSL 登录 shell 在 set -e 下显式 exit 0 仍会因非交互的 clear_console 退出 1，用空操作复现。CTest 与脚本各自状态均已核实，无需修改账户的退出配置。正在从 8135c32 重建独立环境，HIP 复测并行进行。
+
+## 独立交互调试
+通过交付目录的 PowerShell 入口实跑交互 GDB。首次遇到外部符号服务确认，讲义程序改为在本次进程内关闭 debuginfod，再次启动直接命中。实测 finish 得到 accepted=1、next=3、rejected=true，继续后测试通过且终端退出码 0。VS Code 受限模式下仍可用该入口。

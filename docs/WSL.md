@@ -42,7 +42,7 @@ Windows 资源管理器也能用 `\\wsl.localhost\Ubuntu\home` 浏览。CMake、
 .\scripts\wsl.ps1 'python3 scripts/lab.py 10 --run'
 ```
 
-在本机确认工作区能连接 Ubuntu 并打开 `verify.cpp`。首次打开时，VS Code 显示“受限模式”。此时仍可浏览源码，F5 和工作区任务可能被禁用。请先检查仓库，只有在确认信任来源时才通过顶部的“管理”选择信任当前工作区，不要扩大到主目录或所有项目。无需更改全局安全策略。若保持受限模式，请在独立 PowerShell 窗口运行以下命令。这个入口不依赖 VS Code 扩展。
+在本机确认工作区能连接 Ubuntu 并打开 `verify.cpp`。首次打开时，VS Code 显示“受限模式”。此时仍可浏览源码，F5 和工作区任务可能被禁用。请先检查仓库，只有在确认信任来源时才通过顶部的“管理”选择信任当前工作区，不要扩大到主目录或所有项目。无需更改全局安全策略。若保持受限模式，请在独立 PowerShell 窗口运行以下命令。这个入口不依赖 VS Code 扩展。GDB 直接读取项目的 Debug 符号，讲义会话禁用自动下载符号，不改用户的 `.gdbinit`。
 
 ```powershell
 .\scripts\wsl.ps1 'python3 scripts/lab.py 10 --gdb'
