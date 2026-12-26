@@ -1,3 +1,7 @@
+// 第 81 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/81
+// 每个连接线程只解析有大小上限的 JSON，把值对象交给 Dispatcher 后等候唯一的终态。
+// 处理和序列化的成本随请求和输出字节增长。服务对象先于队列析构，最后释放 Runner 和模型。
+// 本机验证　python3 tests/integration/http_test.py --build build/release --count 28
 #include "adaptivespec/dispatcher.hpp"
 #include <csignal>
 #include <fstream>

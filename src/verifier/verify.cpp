@@ -1,3 +1,6 @@
+// 把 K+1 个目标预测、K 个草稿与剩余预算变成唯一的可提交前缀。span 只借用，不改写共享状态。
+// Handbook 第 96 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/96
+// 验证　build/debug/unit_tests --gtest_filter=Verify.ShiftAndBudget
 #include "adaptivespec/verify.hpp"
 #include <algorithm>
 

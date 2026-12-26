@@ -1,3 +1,7 @@
+// 输入只增的历史和候选预算，输出拥有副本的续写。扫描提供朴素真值，索引省掉大多数无关位置。
+// 历史位置存 32 位下标，冲突仍比较原 ID。每请求独占一个索引，换历史必须先 reset。
+// Handbook 第 130 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/130
+// 验证　build/debug/unit_tests --gtest_filter=Draft.RandomDifferential
 #include "adaptivespec/draft.hpp"
 #include <algorithm>
 #include <bit>

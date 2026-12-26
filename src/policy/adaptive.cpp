@@ -1,3 +1,7 @@
+// 控制量为 K，反馈量为发出一项需要的墙钟时间。状态按请求独占，四个固定窗口不跨请求训练。
+// 小例子中 18 ms 产出三项优于 10 ms 只产出一项。决策最多看四个动作，每个期望求和至多八项。
+// Handbook 第 72 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/72
+// 验证　build/debug/unit_tests --gtest_filter=Policy.SlowsDownThenRecovers
 #include "adaptivespec/adaptive.hpp"
 #include <algorithm>
 #include <cmath>

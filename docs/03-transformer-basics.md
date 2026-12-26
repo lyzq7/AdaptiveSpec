@@ -47,7 +47,7 @@ x = x + (F.silu(z @ wg) * (z @ wu)) @ wd
 
 ## 在本机验证
 
-在模型出口检查 `print logits`，`step` 进入实际实现。GDB 在这里调 C++。想单步查看 Python 张量，用 `.venv/bin/python -m pdb python/tree_reference.py`，在 `Reference.forward` 的 `scores` 行检查 `q.shape`、`k.shape`。
+在模型出口检查 `print scores`，`step` 进入实际实现。GDB 在这里调 C++。想单步查看 Python 张量，用 `.venv/bin/python -m pdb python/tree_reference.py`，在 `Reference.forward` 的 `scores` 行检查 `q.shape`、`k.shape`。
 
 ```bash
 build/debug/unit_tests --gtest_filter=Greedy.StableAndFinite

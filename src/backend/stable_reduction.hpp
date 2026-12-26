@@ -1,4 +1,5 @@
 #pragma once
+// Handbook 第 69 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/69
 // 仅在锁定的 ggml/vec.cpp 中编译，输入由原调用者持有。第 27、69、75、126 讲。
 // 独立序列占用同一个物理 KV 空间时，padding 的 0 会把非零项移到不同 SIMD lane。
 // FP32 归约的微小差别经后续 Q8 激活量化可跳到不同量化格。这里把归一化分母和

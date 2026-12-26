@@ -1,3 +1,7 @@
+// 第 123 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/123
+// 命令行、配置和 JSONL 共用 Runner 与一套权重。按行顺序执行，不保留前一条请求的逻辑状态。
+// 每行独立处理解析错误。--replay 只消费策略观测，离线核验时无需模型或 GPU。
+// 验证　build/release/aspec --mode baseline --prompt Hello --max-tokens 3 --stream
 #include "adaptivespec/learned.hpp"
 #include "adaptivespec/runtime.hpp"
 #include <fstream>

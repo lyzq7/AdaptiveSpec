@@ -1,3 +1,7 @@
+// 任务在队列、worker 和取消者之间共享。只有 worker 触碰模型，其他线程只在互斥锁内改变调度状态。
+// 容量为 Q 时，查重和取消最坏 O(Q)，至多 Q+1 个已准入任务。close 必须使每个已准入的 future 完成。
+// Handbook 第 81 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/81
+// 验证　build/debug/unit_tests --gtest_filter=Dispatcher.ParallelClientsIsolated
 #include "adaptivespec/dispatcher.hpp"
 #include <algorithm>
 

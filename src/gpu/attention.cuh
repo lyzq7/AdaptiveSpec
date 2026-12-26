@@ -1,4 +1,5 @@
 #pragma once
+// Handbook 第 85 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/85
 // 第 27、39、69、85 讲。QK 与 PV 是相同的分组点积，索引按 ggml 的维度顺序。
 // K:[Dh,S,Hkv] × Q:[Dh,M,Hq] → [S,M,Hq]，经 scale + mask + softmax 后，
 // Vᵀ:[S,Dh,Hkv] × P:[S,M,Hq] → [Dh,M,Hq]。S 是含对齐的实际 KV 长度。

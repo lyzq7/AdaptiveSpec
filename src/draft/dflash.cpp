@@ -1,3 +1,8 @@
+// 借用目标指针，独占草稿上下文和特征缓冲。构造与释放顺序要求目标活得更久。
+// M 行中的 T 行通过验证时，拼接开销和暂存空间为 O(T·L·D)。模型图另计，验证结论只来自目标。
+// 第 97 讲提供特征与树的背景。第二代选择器的专门来源及适配限制见 docs/14-dflash2.md。
+// Handbook 第 97 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/97
+// 验证　build/debug/learned_tests --gtest_filter=Learned.FeatureInjectionAndRollback
 #include "../backend/native.hpp"
 #include "adaptivespec/learned.hpp"
 #include <algorithm>

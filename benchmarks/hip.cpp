@@ -1,4 +1,4 @@
-// 真实 GPU 的独立正确性与分项计时。只加载本仓库接入 ggml 的两个内核。
+// 真实 GPU 的独立正确性与分项计时。直接加载本仓库接入 ggml 的 Q8、注意力和掩码内核。
 // 第 60、61、62、85、86、89 讲。不要用空核的对照推断整个解码图会得到同样收益。
 #include <hip/hip_runtime.h>
 #define GGML_COMMON_DECL_HIP

@@ -1,3 +1,7 @@
+// 以请求生命周期统一起止时间和预算。Session 独占后端使用权，持有 prompt、结果与回调所需临时状态。
+// 忽略模型运算，分词后保存 O(P+N) 个 ID，输出拼接量与生成字节数成正比。
+// Handbook 第 70 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/70
+// 验证　build/debug/unit_tests --gtest_filter=Baseline.LimitsEosAndInterrupt
 #include "session.hpp"
 #include <algorithm>
 #include <fstream>

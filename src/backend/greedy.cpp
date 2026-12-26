@@ -1,3 +1,6 @@
+// 一行分数只需返回一个最优 ID。标量与 SIMD 共用相同的并列和错误约定，可并行只读不同输入。
+// Handbook 第 73 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/73
+// 验证　build/debug/unit_tests --gtest_filter=Greedy.RandomTailAndTies
 #include "adaptivespec/backend.hpp"
 #include <cmath>
 #include <cstdlib>

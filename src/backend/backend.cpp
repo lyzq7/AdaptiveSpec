@@ -1,3 +1,7 @@
+// 把上层行表翻译为一次可审计的前向。scratch_ 由独占后端预留，返回值自己持有 ID。
+// M 行涉及的路径成员合计 A，位置检查 O(M+A)，临时表固定 16 项。一个异常即可使整批失效。
+// Handbook 第 123 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/123
+// 验证　build/debug/unit_tests --gtest_filter=Backend.BoundsAndProtocol
 #include "adaptivespec/backend.hpp"
 #include <algorithm>
 #include <array>

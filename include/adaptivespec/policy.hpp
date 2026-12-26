@@ -14,7 +14,7 @@ struct Round {
 };
 struct Situation {
     int context, remaining;
-    double free_ratio; // MemAvailable/MemTotal。未知为 -1
+    double free_ratio; // 来宾、cgroup、设备可用比例的较小值。未知为 -1
 };
 struct Decision {
     int k;

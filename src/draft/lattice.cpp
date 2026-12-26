@@ -1,3 +1,7 @@
+// 输入借用行步长为 stride 的条件分数表，输出自己持有最多 W 条候选，额外空间 O(WK)。
+// 局部计算无共享状态。第 97 讲只解释树验证背景，分差优先分叉是本项目使用的启发式。
+// Handbook 第 97 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/97
+// 验证　build/debug/unit_tests --gtest_filter=Lattice.ConditionalAndAlternatives
 #include "adaptivespec/learned.hpp"
 #include <algorithm>
 #include <cmath>

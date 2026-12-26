@@ -1,3 +1,7 @@
+// 离线调度器独占统一 KV，按逻辑轮次接入新请求。结果拥有输出，借用的请求在返回前必须有效。
+// 每轮 O(槽位数+本批行数) 组装行表，查找空槽按当前槽数扫描。所有输出与存活提示占主要业务内存。
+// Handbook 第 126 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/126
+// 验证　build/debug/unit_tests --gtest_filter=Batching.KvAdmission
 #include "adaptivespec/batching.hpp"
 #include <algorithm>
 #include <optional>

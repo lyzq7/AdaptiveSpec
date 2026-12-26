@@ -1,3 +1,7 @@
+// 标定把设备与线程配置变成短、长前缀的实测成本表。借用独占后端，退出前清空，不保存提示。
+// 每个锚点做四种宽度各 1+R 次前向，排序 O(R log R)，额外保存 O(S+R) 个输入和样本。
+// Handbook 第 62 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/62
+// 验证　build/debug/unit_tests --gtest_filter=Policy.Calibration
 #include "adaptivespec/adaptive.hpp"
 #include <algorithm>
 #include <cmath>

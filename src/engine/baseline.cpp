@@ -1,3 +1,6 @@
+// 单会话借用后端。只使用单步条件预测，避免把草稿错误带入对照。结果和回调都包含 EOG 的 ID。
+// Handbook 第 68 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/68
+// 验证　build/debug/real_tests --gtest_filter=Real.IndependentGreedy
 #include "session.hpp"
 namespace aspec {
 // Handbook 24、68、73、124–125。独立对照：一次 prefill 已得到首 token。

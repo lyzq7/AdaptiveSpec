@@ -24,7 +24,7 @@ Json replay(const Json& j);
 Json error_report(const std::exception& e);
 
 // 本地 CLI 与 HTTP 使用相同的参数校验、策略分派、统计序列化。
-// 进程只标定一次，但每次请求都新建策略和草稿，不跨请求泄漏历史或接受率。
+// 每个 Runner 首次按需标定。策略和 NGram 每次新建，学习型草稿借用并逐请求重置。
 class Runner {
     Backend& backend_;
     DraftGenerator* draft_;

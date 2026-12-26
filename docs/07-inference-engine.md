@@ -41,7 +41,7 @@ out.push_back(greedy({p, static_cast<size_t>(vocab_size())}));
 
 ## 在本机验证
 
-`print c` 检查线程、上下文和批大小。`break aspec::Backend::linear` 后 `continue`，第一次停下时看 `all` 与 `position`。`break aspec::greedy` 可观察 `logits` 的长度。
+`print c` 检查线程、上下文和批大小。`break aspec::Backend::linear` 后 `continue`，第一次停下时看 `all` 与 `position`。`break aspec::greedy` 可观察 `scores` 的长度。
 
 ```bash
 build/debug/real_tests --gtest_filter=Real.Tokenizer:Real.IndependentGreedy

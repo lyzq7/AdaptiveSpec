@@ -1,3 +1,7 @@
+// 目标只提供兼容性参考，独立草稿持有第二套权重、上下文和 O(S) 个已计算 ID。不可并发重用。
+// 若已猜 a,b,c 而目标接受 a 后改为 x，只能复用到 a。后面的 b,c 必须被删除。
+// Handbook 第 96 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/96
+// 验证　build/debug/learned_tests --gtest_filter=Learned.Auxiliary
 #include "../backend/native.hpp"
 #include "adaptivespec/learned.hpp"
 #include <algorithm>

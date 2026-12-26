@@ -1,3 +1,6 @@
+// 把可读的剩余字节换成无量纲比例。读取一次只扫描小型系统文件，局部流按作用域关闭，可独立并发读取。
+// Handbook 第 71 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/71
+// 验证　build/debug/unit_tests --gtest_filter=Spec.RandomRequestsAgainstBaseline
 #include "adaptivespec/policy.hpp"
 #include <algorithm>
 #include <fstream>

@@ -1,3 +1,7 @@
+// 只保存整数账本。稳定时 history 以未计算的末项结尾或已完全计算，暂存尾部始终对草稿器不可见。
+// 追加 k 项额外 O(k)，重建 O(S) 个输入行外加前向代价。单写者独占，后端和借用视图不可并发修改。
+// Handbook 第 125 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/125
+// 验证　build/debug/unit_tests --gtest_filter=Cache.RollbackFallback
 #include "adaptivespec/cache.hpp"
 namespace aspec {
 KVCache::KVCache(Backend& b) : backend_(b) {

@@ -1,4 +1,5 @@
 #pragma once
+// Handbook 第 87 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/87
 // 此文件只由锁定版本的 ggml HIP 翻译单元包含，使用其 block_q8_0 格式与 stream。
 // 第 60–63、83、87、130、131 讲。W:[N,D] 每 32 个 int8 共享一个 FP16 scale，
 // X:[M,D] 为 FP32，输出 [M,N]。一个 wave32 对应一行 W，同时服务 Tile 个 token。

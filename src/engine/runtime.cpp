@@ -1,3 +1,7 @@
+// Runner 借用目标与可选草稿，禁止并发重入。标定随实例保留，短期策略与逻辑历史只属于本次调用。
+// R 轮、N 项输出的报告遍历 O(R+N)。重放只重算动作，不能用实测日志推断没选过的动作时延。
+// Handbook 第 123 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/123
+// 验证　build/debug/unit_tests --gtest_filter=Runtime.RoundTrip
 #include "adaptivespec/runtime.hpp"
 #include <algorithm>
 #include <limits>

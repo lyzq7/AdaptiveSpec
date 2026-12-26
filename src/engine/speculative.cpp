@@ -1,3 +1,7 @@
+// 输入一次请求、可替换草稿和策略，输出 ID 与每轮记录。基线不会调用这个循环。
+// 例子是 K=2 且仅首个命中，三行只产生两个新 ID。修正属于下一轮的输入，不得重复发射。
+// Handbook 第 96 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/96
+// 验证　build/debug/real_tests --gtest_filter=Real.FixedMatchesAndBatches
 #include "adaptivespec/cache.hpp"
 #include "adaptivespec/draft.hpp"
 #include "adaptivespec/tree.hpp"

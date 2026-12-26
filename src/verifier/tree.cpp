@@ -1,3 +1,7 @@
+// 每轮临时拥有 trie 行表和叶路径。单写者验证完成后只保留赢家，再交由 KVCache 结算其拒绝尾部。
+// W 条路径各至多 K 个候选，提取路径并判定 O(WK)，临时预测向量 O(K)，实际前向另计。
+// Handbook 第 97 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/97
+// 验证　build/debug/unit_tests --gtest_filter=Tree.TrieAndLongest
 #include "adaptivespec/tree.hpp"
 #include <algorithm>
 #include <map>

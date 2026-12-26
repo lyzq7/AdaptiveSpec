@@ -1,3 +1,7 @@
+// 把 GGUF 的模型图、词表和物理缓存限制在适配层。模型由调用线程持有，后端内部可用多线程。
+// 行表填充按序列位数计，读取 R 行分数需 O(RV)，只把 R 个 ID 交给上层，logits 指针不外逃。
+// Handbook 第 124 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/124
+// 验证　build/debug/real_tests --gtest_filter=Real.Tokenizer
 #include "adaptivespec/backend.hpp"
 
 #include "native.hpp"

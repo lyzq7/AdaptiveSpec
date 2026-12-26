@@ -1,4 +1,5 @@
 #pragma once
+// Handbook 第 83 讲　https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/83
 // 第 27、83、85 讲。融合缩放、加性掩码与归一化，掩码来自真实 sequence 关系。
 // logits 和输出 [H,M,S]，mask [M,S] 广播到每个查询头。每个 wave 处理一行。
 // 不对齐到位置 0 的行也必须给出相同的概率，分母使用 FP64 再转成 FP32。
