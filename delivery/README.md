@@ -30,8 +30,9 @@ python3 -B benchmarks/verify_delivery.py --root delivery/results
 | 下载 | 适用环境 |
 | --- | --- |
 | [CPU 版](aspec-cpu-linux-x86_64.tar.gz) | x86-64，支持 AVX2、F16C、FMA 和 BMI2 |
+| [AMD HIP 版](aspec-hip-linux-x86_64.tar.gz) | 同样的 CPU 要求，另需 gfx1201、匹配的 AMD 驱动和 ROCm SDK |
 
-CPU 包由 `921638b` 的源码重新构建，包含命令行、HTTP 服务、基准、测试、llama.cpp 与 ggml 动态库和第三方许可。正式测速所用的程序摘要见各实验的 manifest。重新打包时关闭了 `GGML_NATIVE`，改为从包内相对路径加载动态库，请勿用新包的速度替代原始报告。
+两包均由 `921638b` 的源码重新构建，包含命令行、HTTP 服务、基准、测试、llama.cpp 与 ggml 动态库和第三方许可。正式测速所用的程序摘要见各实验的 manifest。重新打包时关闭了 `GGML_NATIVE`，改为从包内相对路径加载动态库，请勿用新包的速度替代原始报告。
 
 测试环境为 WSL2 Ubuntu 26.04 x86-64，需 glibc 2.43、支持 GLIBCXX_3.4.32 的 libstdc++ 和 libgomp。可用 `ldd --version` 检查系统版本。旧版 Linux 或其他 GPU 请参考[源码构建说明](../README.md)，Windows 请在 WSL 内运行。
 
@@ -49,9 +50,26 @@ python3 scripts/fetch.py --model target
   --prompt 'one two three one two three one two'
 ```
 
+如果同时编译和推理时遇到超时，请先错开任务。如果需要同时运行，可在单条命令前加 `OMP_WAIT_POLICY=PASSIVE`，让空闲的 OpenMP 线程休眠。本机在并行编译时用这个设置通过了命令行和 HTTP 测试。
+
 只想重放实验时，解压 CPU 包后即可执行以下命令，不需要下载模型。
 
 ```bash
 python3 -B benchmarks/verify_delivery.py --root delivery/results \
   --replay-exe "$PWD/build/prebuilt/aspec-cpu/bin/aspec"
 ```
+
+### 用 AMD GPU 跑同一个例子
+
+先按前一步准备 target 模型。已安装 Python venv 的新环境用 `bash scripts/rocm-setup.sh` 安装仓库锁定的 SDK，已有 `.venv-rocm` 时可跳过安装。此包在 RX 9070 XT 上测试。
+
+```bash
+source scripts/rocm-env.sh
+mkdir -p build/prebuilt
+tar -xzf delivery/aspec-hip-linux-x86_64.tar.gz -C build/prebuilt
+bin=build/prebuilt/aspec-hip/bin
+"$bin/aspec" --config configs/hip.json --mode fixed --k 4 --max-tokens 24 \
+  --prompt 'one two three one two three one two'
+```
+
+用 `"$bin/real_tests"` 可运行真实模型集成测试。HIP 版测试时在命令前加 `ASPEC_TEST_GPU=1`。`learned_tests` 还需要通过 `scripts/fetch.py --model large` 和 `scripts/fetch.py --model dflash2` 准备额外两个模型。

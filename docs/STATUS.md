@@ -130,3 +130,9 @@ results/boundary/{cpu,hip} 共 124 条，含首项结束、EOG 和预算相遇�
 从 `921638b` 在独立目录编译，`NATIVE=OFF`，可执行程序查找 `$ORIGIN/../lib`，共享库查找 `$ORIGIN`。在 WSL2 Ubuntu 26.04 解压后通过 41 项单元、11 项真实模型、4 项草稿相关测试和 486 行 logits 对照。探针 CSV 与归档 Release 文件完全相同。用该 CLI 对 GitHub 新克隆的资料运行 `benchmarks/verify_delivery.py --root delivery/results --replay-exe ...`，68,818 轮矩阵决策重放及边界检查通过。
 
 并行编译和两路 CPU 推理时，额外的 24 token 演示曾触发 60 秒超时。错开负载后相同配置与输入的 baseline 和 fixed K=4 逐 ID 一致，均以 length 停止，目标调用数分别为 24 和 6。此例不作为性能样本。
+
+## AMD HIP 预编译包与双包复核
+
+在相同源码版本上以 gfx1201 构建，去掉 HIP 共享库内的本机 SDK 路径。驱动与 SDK 由用户环境提供。解压后设置 `ASPEC_TEST_GPU=1` 运行真实模型与草稿相关测试，连同单元测试共 56 项通过。`tests/correctness/logits.py` 对比 486 行，结果文件与原 HIP 版一致。`configs/hip.json` 实际加载 99 层卸载配置，24 个 ID 和停止原因与基线相同，调用数 24 与 6。归档可用 HIP 版 CLI 重放。
+
+高负载下 CPU 包 CLI 测试的一次 JSONL 返回缺少 ids。将 `OMP_WAIT_POLICY=PASSIVE` 仅用于测试进程后，两包均通过 `tests/integration/cli_test.py` 与 `tests/integration/http_test.py --count 12 --calibrate`。两次 HTTP 均为四客户端的默认服务配置，覆盖取消、超时、关闭和 12 项输出核对。归档不含模型、ROCm SDK、虚拟环境或本机凭据。
