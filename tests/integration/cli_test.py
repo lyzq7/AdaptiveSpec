@@ -58,6 +58,13 @@ def main():
         check(
             baseline["mode"] == "baseline" and 0 < baseline["generated"] <= 7, baseline
         )
+        tokens = run("--tokenize", "--prompt", prompt)[0]
+        check(
+            len(tokens["ids"]) == tokens["tokens"] == baseline["prompt_tokens"], tokens
+        )
+        check(all(type(x) is int and x >= 0 for x in tokens["ids"]), tokens)
+        run("--stream", "--tokenize", "--prompt", prompt, expect=1)
+        run("--replay", "--tokenize", expect=1)
         data = [
             {"prompt": prompt, "max_tokens": 7, "mode": "hardware", "trace": True},
             {"prompt": "", "mode": "bad"},

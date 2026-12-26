@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AdaptiveSpec · 逐轮回放</title>
+<style><!--STYLE--></style>
+</head>
+<body>
+<header>
+  <div class="wrap headrow">
+    <div class="wordmark"><svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none"><path d="M3 26 15 5l6 11h-7M8 26l5-8h9l5 8H16" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>AdaptiveSpec</div>
+    <span class="model">Qwen3-0.6B · Q8_0</span>
+    <div class="device" role="group" aria-label="推理设备">
+      <button type="button" id="cpu" aria-pressed="true">CPU</button>
+      <button type="button" id="hip" aria-pressed="false">AMD HIP</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro"><h1>投机验证与 KV 回滚</h1><span id="scope"></span></div>
+  <div class="choose">
+    <label>输入<select id="case"></select></label>
+    <label>解码策略<select id="mode"></select></label>
+    <label>测量轮次<select id="trial"></select></label>
+  </div>
+  <details class="prompt"><summary id="promptTitle"></summary><pre id="prompt"></pre></details>
+  <section class="block chart">
+    <div class="headrow"><h2>本次请求</h2><span id="latency"></span><strong id="speed"></strong></div>
+    <div class="legend">
+      <span><i class="requested"></i>策略 K</span><span><i class="proposed"></i>实际候选</span><span><i class="accepted"></i>接受</span>
+      <span class="calls" id="calls"></span>
+    </div>
+    <div class="plot"><div class="scale" aria-hidden="true"><b>8</b><b>4</b><b>0</b></div>
+      <div class="columns" id="columns" role="group" aria-label="按轮次选择"></div>
+    </div>
+    <div class="stepper">
+      <button id="prev" type="button">上一轮</button>
+      <label for="seek" id="step"></label>
+      <input type="range" id="seek" min="1" max="1" value="1" step="1">
+      <button id="next" type="button">下一轮</button>
+      <button id="reject" type="button">跳到拒绝</button>
+    </div>
+  </section>
+  <section class="block state" aria-live="polite" aria-atomic="true">
+    <div class="headrow">
+      <h2 id="verdict"></h2><span id="reason"></span><span id="cost"></span>
+    </div>
+    <div id="account" class="account"></div>
+    <div id="batch" class="batch"></div>
+    <p id="explain"></p>
+    <div id="times"></div>
+  </section>
+  <details class="block ids" open>
+    <summary>逐项输出 <span id="match"></span></summary>
+    <div id="tokens"></div>
+    <div class="legend"><span><i class="accepted"></i>本轮接受</span><span><i class="extra"></i>本轮新预测</span><span>首项由预填充产生。点击其余 ID 可跳到产生它的轮次。</span></div>
+  </details>
+  <footer>
+    <p id="totals"></p>
+    <p>轮耗时和动作来自原始日志。草稿 ID 用公开输入、相同分词器和历史后缀扫描重算。KV 长度根据每轮提交量与拒绝位置推导，表示逻辑有效项。颜色之外的标记也表示每个候选的去向。</p>
+    <p id="source"></p>
+  </footer>
+  <noscript>此离线回放需要浏览器启用 JavaScript。</noscript>
+</main>
+<script id="dataset" type="application/json"><!--DATA--></script>
+<script><!--PROGRAM--></script>
+</body>
+</html>

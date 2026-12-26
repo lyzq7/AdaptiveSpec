@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 import analyze
+import explorer
 import run
 
 BINARY = (
@@ -73,6 +74,19 @@ class Performance(unittest.TestCase):
             bad["trace"][0][name] = 0
             with self.assertRaises(ValueError):
                 run.check(bad)
+
+    def test_replayed_candidates_and_escaping(self):
+        self.assertEqual(explorer.draft([1, 2, 3, 1, 2], 4), (2, [3, 1, 2]))
+        self.assertEqual(explorer.draft([1, 2, 1, 2], 0), (0, []))
+        self.assertEqual(explorer.draft([1, 2, 3], 2), (0, []))
+        self.assertEqual(explorer.draft([1, 2, 3, 1, 2, 4, 1, 2], 2), (2, [4, 1]))
+        original = "</script><p>cannot turn data into markup</p>"
+        page = explorer.render({"label": original})
+        self.assertNotIn(original, page)
+        self.assertNotIn("<!--PROGRAM-->", page)
+        self.assertNotIn("<!--STYLE-->", page)
+        self.assertIn(r"\u003c/script>", page)
+        self.assertIn("default-src 'none'", page)
 
     def test_three_indices(self):
         proc = subprocess.run(

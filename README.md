@@ -94,6 +94,8 @@ build/release/batch_bench
 
 每次七模式评测生成独立目录，包含 manifest、逐轮 JSONL、CSV、JSON、动作回放、汇总和图表。正式集包含 24 条明确标记的替代输入、16 条独立留出和 8 条扩展。未找到原设计的 24 条正文，不能把替代结果当作原集结果。后续若取得原件可按 [实验说明](docs/experiments.md) 单独导入。所有实测都有具体适用条件，特别留意负载退化与启动成本。
 
+[逐轮回放](docs/DEMO.md) 的生成器会核对公开输入、输出 ID、历史草稿与 KV 状态。保存了双设备正式日志后，可用 `python3 benchmarks/explorer.py --out results/trace.html` 生成离线页面。已安装环境也可以直接打开交付目录中的 `AdaptiveSpec-trace.html`。
+
 ## 本机服务
 
 ```bash

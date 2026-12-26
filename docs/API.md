@@ -6,10 +6,13 @@
 
 ```bash
 build/release/aspec --help
+build/release/aspec --tokenize --prompt '测一测这个词表'
 build/release/aspec --config configs/cpu.json --mode baseline --prompt 'The sky is' --max-tokens 8 --stream
 build/release/aspec --mode fixed --k 4 --prompt 'ab cd ab cd ab cd ab' --trace
 build/release/aspec --mode tree --k 4 --width 3 --prompt 'The color is red. The color is blue. The color'
 ```
+
+`--tokenize` 只返回 `tokens` 和 `ids`，加载相同的模型与上下文，不执行前向。可配合 `--jsonl`，不能与流式输出、回放、标定或学习型草稿共用。
 
 输入是原始文本补全，程序不自动套聊天模板。`stdout` 发送 JSON，`stderr` 发送加载与标定事件。`--stream` 先逐项写 `{"event":"token","id":...}`，末行仍有完整结果。单项未必解码为完整 UTF-8，显示文本若出现半个尾字符会替换无效片段。权威对照使用 ID 和停止原因。
 

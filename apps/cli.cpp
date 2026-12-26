@@ -12,7 +12,7 @@ struct Args {
     std::string draft_path, dflash_path;
     std::string model = "models/Qwen3-0.6B-Q8_0.gguf";
     Json limits = Json::object(), task = Json::object();
-    bool lines = false, replaying = false, stream = false, calibrate = false;
+    bool lines = false, replaying = false, stream = false, calibrate = false, tokenize = false;
 };
 Args parse(int argc, char** argv) {
     Args args;
@@ -23,6 +23,8 @@ Args parse(int argc, char** argv) {
             args.lines = true;
         else if (key == "--stream")
             args.stream = true;
+        else if (key == "--tokenize")
+            args.tokenize = true;
         else if (key == "--replay")
             args.replaying = true;
         else if (key == "--calibrate")
@@ -37,7 +39,8 @@ Args parse(int argc, char** argv) {
                    "baseline|fixed|acceptance|cost|hardware|tree]\n"
                    "  --max-tokens N --k N --width N --threads N --context N --batch N --sequences N "
                    "--gpu-layers N --hip-argmax --timeout-ms N\n"
-                   "  --trace --stream --flash --scan --no-gate --calibrate --jsonl (stdin) --replay "
+                   "  --trace --stream --tokenize --flash --scan --no-gate --calibrate --jsonl (stdin) "
+                   "--replay "
                    "(stdin)\n";
             std::exit(0);
         } else {
@@ -90,6 +93,9 @@ Args parse(int argc, char** argv) {
         else
             throw std::invalid_argument("unrecognized option " + key);
     }
+    if (args.tokenize && (args.replaying || args.stream || args.calibrate || !args.draft_path.empty() ||
+                          !args.dflash_path.empty()))
+        throw std::invalid_argument("tokenize cannot stream, calibrate, replay or load drafts");
     return args;
 }
 } // namespace
@@ -128,6 +134,11 @@ int main(int argc, char** argv) {
             auto merged = args.task;
             merged.update(input);
             auto task = parse_task(merged);
+            if (args.tokenize) {
+                // 复核原实验输入与 n-gram 轨迹。不调用目标前向，KV 必须保持为空。
+                auto ids = backend->tokenize(task.request.prompt);
+                return Json{{"ok", true}, {"tokens", ids.size()}, {"ids", std::move(ids)}};
+            }
             if (args.stream)
                 task.request.emit = [](Token id) {
                     std::cout << serialize({{"event", "token"}, {"id", id}}) << std::endl;
