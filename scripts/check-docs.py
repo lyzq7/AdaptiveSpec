@@ -22,6 +22,54 @@ def demand(ok, detail):
         raise ValueError(detail)
 
 
+def workspace_profile(entry, sym, command, *, run):
+    # setupCommands 交给命令解释器前验证整行，避免把工作区中任意文本作为调试命令执行。
+    commands = [a["text"] for a in entry["setupCommands"]]
+    demand(
+        entry["type"] == "cppdbg"
+        and entry["request"] == "launch"
+        and entry["MIMode"] == "gdb"
+        and entry["miDebuggerPath"] == "/usr/bin/gdb"
+        and entry["cwd"] == "${workspaceFolder}"
+        and entry["program"] == "${workspaceFolder}/" + command[0]
+        and entry["args"] == command[1:]
+        and commands
+        == [
+            "-enable-pretty-printing",
+            "-gdb-set disable-randomization off",
+            f"-break-insert -f {sym}",
+        ],
+        entry["name"],
+    )
+    if not run:
+        return
+    # 直接使用 C/C++ 扩展调用的 MI 模式。命中后移除断点，让测试跑到自然退出。
+    p = subprocess.run(
+        [entry["miDebuggerPath"], "-nx", "-q", "-i=mi2", "--args", *command],
+        cwd=ROOT,
+        env=dict(os.environ, LC_ALL="C"),
+        input="\n".join(
+            [*commands, "-exec-run", "-break-delete", "-exec-continue", "-gdb-exit", ""]
+        ),
+        text=True,
+        capture_output=True,
+        timeout=200,
+        check=False,
+    )
+    stops = [s for s in p.stdout.splitlines() if s.startswith("*stopped,")]
+    demand(
+        p.returncode == 0
+        and "^error" not in p.stdout
+        and len(stops) == 2
+        and 'reason="breakpoint-hit"' in stops[0]
+        and f'func="{sym}' in stops[0]
+        and 'reason="exited-normally"' in stops[1]
+        and "[  PASSED  ]" in p.stdout,
+        (sym, stops[:2], p.stdout[-600:], p.stderr[-400:]),
+    )
+    print(f"{entry['name']} {sym} GDB/MI hit, exited normally", flush=True)
+
+
 def hit(bp, args):
     # 跟踪仓库自己的测试子进程。保持系统的地址随机化设置不变。
     driver = gdb_args(bp, args)
@@ -135,15 +183,7 @@ def main():
     for entry in profiles:
         lab = lessons[int(entry["name"][:2])]
         sym, command = lesson_command(lab.read_text())
-        demand(
-            entry["program"] == "${workspaceFolder}/" + command[0]
-            and command[1:] == entry["args"]
-            and any(
-                action["text"] in ("-break-insert " + sym, "-break-insert -f " + sym)
-                for action in entry["setupCommands"]
-            ),
-            entry["name"],
-        )
+        workspace_profile(entry, sym, command, run=args.gdb)
 
     for f in lessons:
         body = f.read_text()

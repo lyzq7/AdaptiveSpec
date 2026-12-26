@@ -222,3 +222,41 @@ build/release/batch_bench >results/repro-batch-cpu.jsonl
 - 到达时间取请求下标整除 2 的逻辑步。连续合批每次按最多 32 项处理一个 prompt 分块。两种预算都有 6 个请求在其他序列未结束时加入。受限组同时最多 3 个请求、23 步混合 prefill 与 decode。宽松组最多 4 个、19 步混合。各序列使用独立位置和序列 ID。
 - 以每个有效 KV 项 114688 字节计，受限组的已计算峰值 37961728 字节，预留峰值 40026112。宽松组分别为 72253440 和 75808768。这是逻辑预算。模型权重、工作区和后端预分配池另算，不能从这些数推断实际释放了等量显存。
 - CPU 受限组慢于顺序，宽松组仅小幅改善，先前开发运行也出现过宽松组更慢。少做调用并不保证单行成本不变。四轮数据和合成到达只能用于分析这组工作负载，不代表线上吞吐或排队时延。复测原文在 `results/micro/batch-{cpu,hip}-precise.jsonl`，修正前的探索记录另存，不混入上表。
+
+## 短后缀是否值得送验
+
+正式比较结束后，只从 `core-replacement` 的三条代码补全中追查短匹配。HIP 既有记录中有 74 轮最长后缀刚好为 2，收益筛选已经拦下 19 轮，送验的 55 轮中只有 10 轮首项正确。由此提出一次新实验，只改变硬件策略允许的最短后缀，把 2 改成 3。它与每轮最多猜多少项的 K 是两个独立参数。`K=4`、`min_match=3` 的含义是至少找到 3 项相同的历史后缀，才考虑预测后面的最多 4 项。
+
+`10eb671`，每设备 24 条替代开发输入，三种模式，每条交错三次，每次 48 项。两设备都先做预热。全部 432 次请求与各自贪心结果的 ID 和停止原因一致。新版解释器按日志重做了 CPU 的 5567 轮和 HIP 的 5282 轮决策。见 `results/match/{cpu,hip}` 与 `results/quality/match-audit.jsonl`。
+
+|设备|匹配下限|token/s|相对同组贪心|95% 输入聚类区间|接受 / 提议|目标前向|
+|---|---|---:|---:|---:|---:|---:|
+|CPU|贪心|16.90|1.000|—|—|3477|
+|CPU|2|16.59|0.982|0.839–1.163|644 / 1004|2833|
+|CPU|3|18.63|1.102|0.984–1.264|557 / 759|2920|
+|HIP|贪心|152.47|1.000|—|—|3477|
+|HIP|2|156.95|1.029|0.968–1.113|786 / 1239|2691|
+|HIP|3|160.96|1.056|0.998–1.140|700 / 998|2777|
+
+CPU 复测期间，Windows 端其他程序也在大量占用处理器，实测一次采样约有 6.5 个逻辑核的负载来自 WSL 之外，末段还执行了短调试检查。这是共享主机下的观测，不能用两次贪心绝对时长的差反推算法退化。对同轮两种硬件策略直接配对，CPU 的下限 3 相对下限 2 为 1.123×，区间 0.975–1.273，72 对中只赢了 35 对。少数慢请求足以影响总时长。
+
+HIP 直接配对为 1.026×，区间 1.010–1.045，72 对中赢了 52 对。限制短匹配减少了 241 项提议，也丢掉了 86 项可接受的预测，导致前向增加了 86 次。代码补全提议从 113 降至 33，接受从 20 降至 18，速度相对贪心从 0.898× 变为 0.983×。数学从 0.877× 到 0.945×，重复文本从 1.714× 到 1.689×。因此算力节约与有效预测损失必须一起衡量。每类只有三条开发输入，没有用留出集第二次筛选参数。保留默认 2，并提供 `--min-match 3` 供独立验证。
+
+```bash
+scripts/benchmark.sh cpu --match-ablation --repeats 3 --tokens 48 --out results/repro-match/cpu
+scripts/benchmark.sh hip --match-ablation --repeats 3 --tokens 48 --out results/repro-match/hip
+python3 benchmarks/audit.py results/repro-match/{cpu,hip} --replay-exe build/release/aspec
+```
+
+下例从随附证据复算两个策略的配对区间。若刚按上面的命令重跑，将目录换成 `results/repro-match`。`aggregate` 以提示为抽样单元，每次一起抽中同一提示的三轮测量。
+
+```python
+from pathlib import Path
+from benchmarks.analyze import aggregate, read
+
+for device in ("cpu", "hip"):
+    meta, rows, _ = read(Path("results/match", device))
+    ref = {(r["case"], r["repeat"]): r for r in rows if r["variant"] == "hardware"}
+    pair = aggregate(ref, [r for r in rows if r["variant"] == "min3"])
+    print(device, {k: pair[k] for k in ("speedup", "ci_low", "ci_high", "paired_wins")})
+```

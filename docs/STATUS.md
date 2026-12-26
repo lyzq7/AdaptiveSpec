@@ -76,3 +76,6 @@ benchmarks/verify_extras.py 复核固定随机次序、模型散列、JSON/CSV �
 
 ## 在 VS Code 或终端启动讲义
 新增 scripts/lab.py、AdaptiveSpec.code-workspace 和 Windows 的 -Lab 入口。统一提取附录断点，只运行已知的 Debug 测试和有效过滤器。文档校验新增逐一核对正文标题指纹、讲号、98 处具体源码或测试引用和 4 个 VS Code 调试配置。PowerShell 已确认本地入口并读取第 10 篇。GDB 确认 d=[7,8,9]、p=[7,3,9,5]、room=4，结束时用例通过。GPU 三项后缀消融已测得 216 个正常结果，CPU 实验进行中。
+
+## 短匹配与调试入口复测
+results/match 共 432 条，零 ID 或停止原因差异，两设备共 10849 轮回放一致。HIP 下限 3 比默认 2 快 1.026 倍，开发集 72 对中胜 52 对。CPU 共享负载下胜 35 对，区间跨 1。保留默认 2 和原七模式冻结报告。Ubuntu 侧已安装 Microsoft C/C++ 1.36.0，新增 GDB/MI 实跑配置的校验。已对 10、11、12 命中和正常退出，00 随后端一起复验。

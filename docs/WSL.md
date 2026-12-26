@@ -47,6 +47,8 @@ Windows 资源管理器也能用 `\\wsl.localhost\Ubuntu\home` 浏览。CMake、
 - “运行和调试”还提供四个 `cppdbg` 配置，使用 Linux 的 `/usr/bin/gdb`。它们对应 00 独立贪心、10 首次拒绝、11 回滚重建和 12 调度恢复。图形调试需要 Ubuntu 侧的 Microsoft C/C++ 扩展。每个配置预先指定讲义断点，F5 运行，F10 单步，Shift+F5 停止。若只做本机终端练习，可始终使用 `python3 scripts/lab.py 10 --gdb`。
 - 00、01、04、07、09、20 使用 0.6B，14 还需要 1.7B 和社区草稿。准备命令见 [README](../README.md)。在没有模型的精简构建中，先选择 10、11、12、13 了解状态机和策略。
 
+实际核对调试命令可在项目根执行 `python3 scripts/check-docs.py --gdb`。它用 GDB 的 MI 接口执行工作区的四组配置，逐一检查符号命中、测试通过和自然退出，再用普通 GDB 执行 21 篇讲义。它不模拟 VS Code 界面点击，扩展加载及文件夹信任状态仍由编辑器管理。
+
 ## 给另一段本地对话的交接文字
 
 > 请先确认当前会话具有这台 Windows 电脑的本地 PowerShell 终端。按 docs/WSL.md 使用 wsl.exe 指定 Ubuntu、项目所有者和主目录，验证 whoami、pwd 和 uname，再进入 ~/src/AdaptiveSpec。先读 AGENTS.md、docs/STATUS.md、docs/TASKS.md、docs/02-architecture.md，检查 git status 和最近提交。禁止外部代跑与自动推送，优先使用现有构建和已下载的模型。不要输出个人路径、口令和私有提示。
