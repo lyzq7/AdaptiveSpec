@@ -2,12 +2,15 @@
 """1.7B 同一目标；每轮交替次序，直对比 0.6B 辅助、社区 DFlash2 与自己的分支选择。"""
 
 import argparse
+import csv
+import hashlib
 import json
 import random
 import statistics
+import time
 from pathlib import Path
 
-from client import Client
+from client import ROOT, Client
 
 MODEL = "models/Qwen3-1.7B-Q8_0.gguf"
 AUX = "models/Qwen3-0.6B-Q8_0.gguf"
@@ -26,11 +29,34 @@ def main():
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--tokens", type=int, default=32)
     p.add_argument("--threads", type=int, default=6)
-    p.add_argument("--out", type=Path, default=Path("results/learned"))
+    p.add_argument(
+        "--out",
+        type=Path,
+        default=Path(time.strftime("results/learned-%Y%m%dT%H%M%SZ", time.gmtime())),
+    )
     p.add_argument("--exe", default="build/release/aspec")
     p.add_argument("--gpu-layers", type=int, default=0)
     a = p.parse_args()
-    a.out.mkdir(exist_ok=True, parents=True)
+    if a.repeats < 1 or not 1 <= a.tokens <= 512:
+        p.error("invalid repeats or token budget")
+    a.out.mkdir(exist_ok=False, parents=True)
+
+    def digest(path):
+        with (ROOT / path).open("rb") as f:
+            return hashlib.file_digest(f, "sha256").hexdigest()
+
+    manifest = {
+        "repeats": a.repeats,
+        "tokens": a.tokens,
+        "gpu_layers": a.gpu_layers,
+        "threads": a.threads,
+        "batch": 32,
+        "context": 512,
+        "seed": 825,
+        "sha256": {Path(k).name: digest(k) for k in [MODEL, AUX, DF, a.exe]},
+        "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    (a.out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     rng = random.Random(825)
     opts = ["--model", MODEL, "--threads", a.threads, "--batch", 32, "--context", 512]
     opts.extend(["--gpu-layers", a.gpu_layers])
@@ -94,6 +120,18 @@ def main():
             "proposed": sum(x["metrics"]["proposed"] for x in group),
         }
     (a.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    with (a.out / "summary.csv").open("x", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["variant", *summary["baseline"]])
+        writer.writeheader()
+        for key, stats in summary.items():
+            writer.writerow({"variant": key, **stats})
+    manifest.update(
+        records=len(rows),
+        mismatches=0,
+        raw_sha256=hashlib.sha256((a.out / "raw.jsonl").read_bytes()).hexdigest(),
+        finished_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    )
+    (a.out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(summary)
 
 

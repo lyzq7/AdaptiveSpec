@@ -1,10 +1,13 @@
 """输出原始线程扫描与同机标量/向量化交替测试，勿与其他占用大量 CPU 的任务并跑。"""
 
+import argparse
 import contextlib
 import json
 import os
 import random
 import statistics
+import time
+from pathlib import Path
 
 from client import ROOT, Client
 from workloads import divergence
@@ -17,8 +20,14 @@ PROMPTS = {
 
 
 def main():
-    dest = ROOT / "results/micro"
-    dest.mkdir(exist_ok=True, parents=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=ROOT / time.strftime("results/profile-%Y%m%dT%H%M%SZ", time.gmtime()),
+    )
+    dest = parser.parse_args().out
+    dest.mkdir(exist_ok=False, parents=True)
     rng = random.Random(SEED)
     threads = [1, 2, 4, 6, 8, 12, 16]
     refs = {}

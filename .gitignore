@@ -15,6 +15,9 @@
 *.profdata
 *.log
 *.core
+/core
+/core.*
+/.ruff_cache/
 .env
 *.key
 *.pem

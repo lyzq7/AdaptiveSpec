@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import re
+import time
 
 from client import ROOT, Client
 from workloads import MODES, divergence, inputs
@@ -12,8 +14,12 @@ def main():
     ap.add_argument("--device", choices=["hip", "cpu"], default="hip")
     ap.add_argument("--flash", action="store_true")
     ap.add_argument("--length", default=48, type=int)
-    ap.add_argument("--label", default="dev")
+    ap.add_argument(
+        "--label", default=time.strftime("dev-%Y%m%dT%H%M%SZ", time.gmtime())
+    )
     args = ap.parse_args()
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", args.label):
+        ap.error("invalid label")
     hip = args.device == "hip"
     opts = ["--gpu-layers", 99, "--threads", 4] if hip else ["--threads", 6]
     if args.flash:
@@ -23,7 +29,7 @@ def main():
     path = folder / f"{args.label}-{args.device}-fa{int(args.flash)}.jsonl"
     fails = 0
     with (
-        path.open("w") as f,
+        path.open("x") as f,
         Client(
             *opts,
             "--calibrate",
