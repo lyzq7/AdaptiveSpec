@@ -6,7 +6,7 @@ Hardware-Aware Adaptive Speculative Decoding Engine
 
 在本地 CPU 或 AMD HIP 上，用同一份 Qwen3 GGUF 比较普通贪心、固定长度和自适应投机解码。主线问题很具体。给定同一提示，能否在输出 ID 与停止原因保持一致的前提下，用更少的目标前向缩短总时间？
 
-[离线读本与实验下载](delivery/README.md) · [学习入口](docs/00-learning-roadmap.md) · [源码导航](docs/source-reading-guide.md) · [接口](docs/API.md) · [七模式实测](docs/BENCHMARK_REPORT.md) · [最终验收](docs/FINAL_REPORT.md) · [局限](docs/LIMITATIONS.md)
+[离线读本、实验数据与预编译程序](delivery/README.md) · [学习入口](docs/00-learning-roadmap.md) · [源码导航](docs/source-reading-guide.md) · [接口](docs/API.md) · [七模式实测](docs/BENCHMARK_REPORT.md) · [最终验收](docs/FINAL_REPORT.md) · [局限](docs/LIMITATIONS.md)
 
 ## 本机实测摘要
 
@@ -74,7 +74,7 @@ scripts/bootstrap.sh --full
 python3 scripts/environment.py
 ```
 
-`scripts/prepare.sh` 单独准备依赖，`scripts/build.sh release` 构建，`scripts/test.sh release` 测试。GoogleTest、cpp-httplib、nlohmann/json、llama.cpp 和三个 GGUF 的版本与 SHA256 在 [fetch.py](scripts/fetch.py)。CPU、HIP 分别安装到 `.deps/runtime-cpu` 与 `.deps/runtime-hip`。自写内核通过 [CPU](scripts/cpu-hook.py) 和 [HIP](scripts/hip-hook.py) 的受控注入点构建。[版本校验](scripts/backend_revision.py) 从已锁定的上游修订构建 `7b923e60af99-aspec` 标签。安装后用 `ggml_commit()` 读取共享库本身，避免抓到父仓库的提交号。厂商依赖与模型不提交 Git。模型约 610 MiB、1.7 GiB、284 MiB，另需源码、构建和虚拟环境空间。
+`scripts/prepare.sh` 单独准备依赖，`scripts/build.sh release` 构建，`scripts/test.sh release` 测试。GoogleTest、cpp-httplib、nlohmann/json、llama.cpp 和三个 GGUF 的版本与 SHA256 在 [fetch.py](scripts/fetch.py)。CPU、HIP 分别安装到 `.deps/runtime-cpu` 与 `.deps/runtime-hip`。自写内核通过 [CPU](scripts/cpu-hook.py) 和 [HIP](scripts/hip-hook.py) 的受控注入点构建。[版本校验](scripts/backend_revision.py) 从已锁定的上游修订构建 `7b923e60af99-aspec` 标签。安装后用 `ggml_commit()` 读取共享库本身，避免抓到父仓库的提交号。依赖源码、ROCm SDK 与模型由脚本另行获取。预编译包内附 llama.cpp、ggml 运行库和许可。模型约 610 MiB、1.7 GiB、284 MiB，另需源码、构建和虚拟环境空间。
 
 AMD 路径在可见 `/dev/dxg`、兼容主机驱动和 RX 9070 XT 的这台电脑上实测。ROCm SDK 使用单独的 `.venv-rocm`，未替换主机驱动。当前锁文件针对 gfx1201。NVIDIA CUDA 仅保留上游构建入口，未在本机验证。
 

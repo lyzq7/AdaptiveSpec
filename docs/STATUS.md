@@ -124,3 +124,9 @@ results/boundary/{cpu,hip} 共 124 条，含首项结束、EOG 和预算相遇�
 ## 学习归档
 
 `python3 -B benchmarks/verify_delivery.py --root delivery/results` 通过。冻结的 257 个文件包含 4,224 条矩阵记录、124 条边界记录、28 条快速检查和两组各 972 行的数值结果。48 份早期材料单独放入 `delivery/extra-runs/`。解压和发布前检查文件名、内容及归档摘要。
+
+## CPU 预编译包
+
+从 `921638b` 在独立目录编译，`NATIVE=OFF`，可执行程序查找 `$ORIGIN/../lib`，共享库查找 `$ORIGIN`。在 WSL2 Ubuntu 26.04 解压后通过 41 项单元、11 项真实模型、4 项草稿相关测试和 486 行 logits 对照。探针 CSV 与归档 Release 文件完全相同。用该 CLI 对 GitHub 新克隆的资料运行 `benchmarks/verify_delivery.py --root delivery/results --replay-exe ...`，68,818 轮矩阵决策重放及边界检查通过。
+
+并行编译和两路 CPU 推理时，额外的 24 token 演示曾触发 60 秒超时。错开负载后相同配置与输入的 baseline 和 fixed K=4 逐 ID 一致，均以 length 停止，目标调用数分别为 24 和 6。此例不作为性能样本。
