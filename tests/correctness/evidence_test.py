@@ -1,6 +1,7 @@
 """仅对公开证据副本注入故障。运行时需要解压交付证据，无需模型、设备或构建产物。"""
 
 import csv
+import hashlib
 import json
 import shutil
 import sys
@@ -10,7 +11,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "benchmarks"))
-from verify_delivery import load_json, verify_coverage, verify_logits, verify_matrix
+from verify_delivery import (
+    load_json,
+    verify_boundary,
+    verify_coverage,
+    verify_logits,
+    verify_matrix,
+)
 
 
 class ArchivedEvidence(unittest.TestCase):
@@ -39,6 +46,23 @@ class ArchivedEvidence(unittest.TestCase):
             writer.writerows(rows)
         with self.assertRaisesRegex(ValueError, "values"):
             verify_logits(file)
+
+    def test_hash_cannot_hide_wrong_stop_or_eog(self):
+        target = self.tmp / "boundary"
+        shutil.copytree(ROOT / "results/boundary/cpu", target)
+        raw, manifest = target / "raw.jsonl", target / "manifest.json"
+        data = raw.read_text().splitlines()
+        row = json.loads(data[0])
+        self.assertEqual(row["stop"], "eos")
+        row["ids"][-1] = 17
+        data[0] = json.dumps(row)
+        raw.write_text("\n".join(data) + "\n")
+        meta = load_json(manifest)
+        # 模拟错误采集程序把错误结果和相应散列一起写入。仍要拒绝假 EOG。
+        meta["raw_sha256"] = hashlib.sha256(raw.read_bytes()).hexdigest()
+        manifest.write_text(json.dumps(meta))
+        with self.assertRaisesRegex(ValueError, "EOG position"):
+            verify_boundary(target, "cpu")
 
     def test_raw_integrity_and_labels(self):
         folder = self.tmp / "match"

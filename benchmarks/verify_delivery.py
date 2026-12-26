@@ -5,6 +5,7 @@ import argparse
 import csv
 import hashlib
 import json
+import sys
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -21,6 +22,9 @@ from verify_extras import (
     verify_learned,
     verify_top1,
 )
+
+sys.path.insert(0, str(ROOT / "tests/correctness"))
+from boundary import verify_boundary
 
 SPLITS = {"core-replacement": 24, "holdout": 16, "extension": 8}
 STUDIES = {
@@ -132,6 +136,61 @@ def verify_coverage(path):
     return f"{covered}/{total}"
 
 
+def verify_clean(results):
+    """独立目录的结果与当前 CTest 对照，逐字节比较汇总 CSV，不宣称库本身相同。"""
+    q = results / "quality"
+    builds = load_json(q / "fresh-comparison.json")
+    require([item["device"] for item in builds] == ["cpu", "hip"], "fresh targets")
+    require(
+        (q / "clean-source.txt").read_text().strip()
+        == "de0697b0b4f865b4e2372e4480de009337f3d689",
+        "clean source",
+    )
+    count = 0
+    for record in builds:
+        device = record["device"]
+        cpu = device == "cpu"
+        tag = "release" if cpu else "hip"
+        name, passed = ("clean-build.log", 11) if cpu else ("clean-hip.log", 10)
+        log = (q / name).read_text()
+        require(
+            f"100% tests passed, 0 tests failed out of {passed}" in log
+            and f"runtime-{device} ggml_commit() = 7b923e60af99-aspec" in log,
+            "clean build log",
+        )
+        scratch = q / f"clean-{device}-logits.csv"
+        current = results / "checks" / f"{tag}-logit-test.csv"
+        raw = scratch.read_bytes()
+        require(
+            raw == current.read_bytes()
+            and hashlib.sha256(raw).hexdigest() == record["logit_csv_sha256"],
+            "fresh logits table",
+        )
+        checked = verify_logits(scratch)
+        require(checked == record["logit_rows"], "fresh scores")
+        count += checked
+        expected = {"libggml-base.so", "libggml-cpu.so", "libggml.so", "libllama.so"}
+        if not cpu:
+            expected.add("libggml-hip.so")
+        require(record["libraries"].keys() == expected, "clean libraries")
+        for key, pair in record["libraries"].items():
+            a, b = pair["workspace"], pair["clean"]
+            require(
+                all(
+                    a[field] == b[field]
+                    for field in (
+                        "dynamic_symbols",
+                        "hip_cuid_symbols",
+                        "names_except_hip_cuid_sha256",
+                        "text_bytes",
+                    )
+                )
+                and a["hip_cuid_symbols"] == (150 if key == "libggml-hip.so" else 0),
+                "fresh symbol inventory",
+            )
+    return count
+
+
 def verify_report(results):
     # 报告生成器写入新临时目录，杜绝重写已有原始证据或随代码分发的版本。
     with tempfile.TemporaryDirectory() as tmp:
@@ -173,6 +232,10 @@ def main():
         verify_learned(root / "final" / f"learned-{device}", device == "hip")
         verify_batch(root / "micro" / f"batch-{device}-precise.jsonl")
     verify_top1(root / "final/top1")
+    edges = [
+        verify_boundary(root / "boundary" / side, side, opts.replay_exe)
+        for side in ("cpu", "hip")
+    ]
     for service in SERVICES:
         verify_http(root / "service" / service)
     print(
@@ -182,8 +245,10 @@ def main():
                 "adaptive_rounds": rounds,
                 "cli_replay": opts.replay_exe is not None,
                 "logit_rows": total_logits,
+                "fresh_logit_rows": verify_clean(root),
                 "core_covered": verify_coverage(root / "quality/core.json"),
                 "service_runs": len(SERVICES),
+                "boundary": edges,
                 "benchmark_report_matches": True,
             }
         )

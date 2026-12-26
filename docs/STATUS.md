@@ -102,3 +102,9 @@ de0697b 从无 Git 的干净源码重建 CPU 后端和完整 Python 环境，通
 ## 离线讲义准备
 
 交付读本由 scripts/guide.py 把当前说明、21 篇实验、测试与源码链接一起导出。首轮发现 470 像素下第 04 篇公式的后半需要横向滚动。拆开形状与公式后，320 和 470 像素各过 1,180 项断言，覆盖可打开的 84 份文本、完整源码复制内容以及 40 份嵌入图。最终验收后将从同一份干净源码再导出读本。
+
+## 独立 GPU 复建、真实结束和恢复
+
+另一份 de0697b 源码从空目录使用本机已有 ROCm 工具链重新编译 HIP 和所有自有程序，10 项 CTest 通过。CPU、HIP 各 486 行的数值探针输出与工作区同设备对应 CSV 逐字节相同。共享库本身有构建路径以及编译标识的差异，不能保证不同目录生成相同二进制。详见 results/quality/clean-hip.log 与 fresh-comparison.json。
+
+results/boundary/{cpu,hip} 共 124 条，含首项结束、EOG 和预算相遇、剩 1 项的窗口、越界失败与之后的重复请求。每侧 36 次 eos、13 次 context、9 次 length、4 次没有可用空间的预期拒绝。每侧重放 98 轮自适应动作。5 个证据故障回归通过，错误结束符即使附带正确的文件摘要也会被识别。检查入口 python3 -B benchmarks/verify_delivery.py，所有结果在 results/quality/verify-delivery.log。
