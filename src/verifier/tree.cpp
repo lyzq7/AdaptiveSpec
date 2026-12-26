@@ -48,14 +48,25 @@ Tokens evaluate_tree(Backend& b, const TokenTree& tree, const Control& ctl) {
 }
 TreeChoice select_branch(const Backend& b, const Choices& choices, const TokenTree& tree,
                          View predictions, size_t room) {
-    if (choices.size() != tree.paths.size() || predictions.size() != tree.rows.size())
+    if (choices.empty() || choices.size() > 16 || choices.size() != tree.paths.size() ||
+        predictions.size() != tree.rows.size())
         throw std::invalid_argument("invalid tree logits");
     TreeChoice best{};
     Tokens p;
     for (size_t s = 0; s < tree.paths.size(); s++) {
         p.clear();
-        for (size_t i : tree.paths[s])
+        // 公开的行表可被实验代码修改。只看总行数无法识别越界、误接兄弟或换了候选的路径。
+        const auto& path = tree.paths[s];
+        const auto& ids = choices[s].ids;
+        if (ids.empty() || path.size() != ids.size() + 1 || path.front() != 0)
+            throw std::invalid_argument("malformed tree path");
+        for (size_t j = 0; j < path.size(); ++j) {
+            const auto i = path[j];
+            if (i >= predictions.size() || !(tree.rows[i].mask & (1u << s)) ||
+                (j && (i <= path[j - 1] || tree.rows[i].token != ids[j - 1])))
+                throw std::invalid_argument("tree path does not match batch");
             p.push_back(predictions[i]);
+        }
         const auto v = verify(b, choices[s].ids, p, room);
         if (!s || v.accepted > best.verdict.accepted)
             best = {s, v};

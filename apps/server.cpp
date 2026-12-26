@@ -108,7 +108,7 @@ void routes(httplib::Server& app, Dispatcher& dispatch, const Config& cfg, int p
             send(res, failure(res.status == 413 ? "payload" : "http"), res.status);
     });
     app.set_exception_handler(
-        [](const auto&, auto& res, std::exception_ptr) { send(res, failure("engine"), 500); });
+        [](const auto&, auto& res, const std::exception_ptr&) { send(res, failure("engine"), 500); });
     app.Get("/health",
             [](const auto&, auto& res) { send(res, {{"ok", true}, {"scheduling", "serial_fifo"}}); });
     app.Get("/metrics", [&dispatch](const auto&, auto& res) { send(res, dispatch.metrics(), 200); });
@@ -190,7 +190,7 @@ int main(int argc, char** argv) {
         if (cfg.port <= 0)
             throw std::runtime_error("bind failed");
         routes(app, dispatch, cfg, cfg.port);
-        std::jthread monitor([&](std::stop_token stop) {
+        std::jthread monitor([&](const std::stop_token& stop) {
             bool requested = false;
             while (!stop.stop_requested()) {
                 const timespec interval{0, 50000000};

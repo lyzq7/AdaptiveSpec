@@ -212,6 +212,14 @@ Json replay(const Json& j) {
                 !std::ranges::all_of(costs, [](const auto& x) { return x.is_number(); }))
                 throw std::invalid_argument("invalid calibration shape");
         }
+        // 字节数是 int64_t。拒绝浮点数与大于 INT64_MAX 的无符号数，不能依赖隐式窄化。
+        for (auto name : {"kv_bytes", "weight_bytes"}) {
+            const auto& value = v.at(name);
+            if (!value.is_number_integer() ||
+                (!value.is_number_unsigned() && value.get<int64_t>() < 0) ||
+                value.get<uint64_t>() > static_cast<uint64_t>(std::numeric_limits<int64_t>::max()))
+                throw std::invalid_argument("invalid calibration byte count");
+        }
         p = v.get<Profile>();
     }
     Tuning tuning;
@@ -228,6 +236,10 @@ Json replay(const Json& j) {
         (stop != "eos" && stop != "length" && stop != "context") || !j.at("ids").is_array() ||
         j.at("ids").size() != static_cast<size_t>(generated))
         throw std::invalid_argument("invalid trace total");
+    const auto vocab = integer(j.at("runtime"), "vocab_size", 0, 1, std::numeric_limits<int>::max());
+    for (const auto& id : j.at("ids"))
+        if (!id.is_number_integer() || id < 0 || id >= vocab)
+            throw std::invalid_argument("token outside trace vocabulary");
     // 第一项由 prefill 产生。后续 context 必须加上上轮 emitted，剩余预算同步递减。
     int produced = 1, remaining = -1;
     for (const auto& point : trace) {

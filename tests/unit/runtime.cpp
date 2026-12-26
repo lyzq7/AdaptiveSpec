@@ -66,6 +66,18 @@ TEST(Runtime, RejectCorruptTrace) {
     bad["runtime"]["profile"]["long_ms"].push_back(0.);
     EXPECT_THROW(replay(bad), std::invalid_argument);
     bad = j;
+    for (auto key : {"kv_bytes", "weight_bytes"})
+        for (const auto& val : {Json(-1), Json(1e100), Json(UINT64_MAX)}) {
+            bad = j;
+            bad["runtime"]["profile"][key] = val;
+            EXPECT_THROW(replay(bad), std::invalid_argument);
+        }
+    for (const auto& val : {Json(-1), Json(b.vocab_size()), Json(0.5), Json(UINT64_MAX)}) {
+        bad = j;
+        bad["ids"][0] = val;
+        EXPECT_THROW(replay(bad), std::invalid_argument);
+    }
+    bad = j;
     bad["schema"] = 3;
     EXPECT_THROW(replay(bad), std::invalid_argument);
     bad = j;

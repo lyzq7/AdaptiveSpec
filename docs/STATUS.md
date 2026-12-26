@@ -57,3 +57,6 @@ README、API、DEMO、RESUME、WSL、源码指南、决策和限制已建立。R
 ## 正式配对结果与独立重算
 两设备各 1680 条、零 ID 和停止原因差异，见 BENCHMARK_REPORT.md 与 docs/evidence。CPU 42.54→48.13 token/s，硬件策略 1.1314×，独立留出 1.1704×。HIP 147.89→165.30，1.1177×，留出 1.1399×。正式测量版本 3fdacf8，双侧基线分开。CSV、JSON、JSONL 交叉校验和固定种子顺序审计均通过。新 Release 重放旧日志，CPU 24206 轮、HIP 23408 轮意见完全相同，见 results/quality/replay-audit.jsonl。
 CPU 的旧版外层 Bash 在 run.py 结束后因运行中改写脚本而在分析阶段报错。原始清单与完整散列先通过独立验证，再对同一记录执行 analyze、plot、report。未丢弃或更改任何测量。接下来单独用新入口重跑小集，避免改写正在运行的入口。当前 Release、Debug 和 TSan 验收中。
+
+## 代码审查第二轮与断点核验
+Release、Debug、ASan（含泄漏检查）初轮各 9 套通过，TSan 单元套件和 Dispatcher.* 15 次重复通过。新增公开树行表的边界与路径一致性检查，以及回放字节数和 ID 类型/上界检查，补充回归后单测、47614 轮回放与两份旧 schema 例子通过。clang-tidy 提示两个服务回调参数可改常量引用，修正后 lint 整体退出 0。GDB 对 21 个讲义断点均实际命中并正常跑完，详见 results/quality/gdb.json。已编写实验记录中的精度与热点部分，下一步补齐其余实测、全量链接和最终版本套件。

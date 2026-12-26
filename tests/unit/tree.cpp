@@ -30,6 +30,21 @@ TEST(Tree, TrieAndLongest) {
     EXPECT_THROW(evaluate_tree(b, TokenTree(1, b.past(), c)), std::runtime_error);
     EXPECT_EQ(b.past(0), 0);
 }
+TEST(Tree, RejectStaleOrMixedPaths) {
+    Fake b;
+    Choices c{{{2, 9}}, {{2, 3}}};
+    TokenTree tree(1, 1, c);
+    Tokens p{2, 3, 4, 4};
+    auto edited = tree;
+    edited.paths[0].back() = p.size();
+    EXPECT_THROW(select_branch(b, c, edited, p, 3), std::invalid_argument);
+    edited.paths[0].back() = tree.paths[1].back();
+    EXPECT_THROW(select_branch(b, c, edited, p, 3), std::invalid_argument);
+    edited.paths[0].clear();
+    EXPECT_THROW(select_branch(b, c, edited, p, 3), std::invalid_argument);
+    c[0].ids.back() = 3;
+    EXPECT_THROW(select_branch(b, c, tree, p, 3), std::invalid_argument);
+}
 TEST(Tree, SpeculativeIntegration) {
     Fake b;
     Fixed f(3);
