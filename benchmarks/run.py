@@ -7,17 +7,17 @@ import csv
 import hashlib
 import json
 import os
-from pathlib import Path
 import random
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 from client import Client
 from telemetry import Adapter
-from workloads import MODES, inputs, divergence
+from workloads import MODES, divergence, inputs
 
 
 def digest(path):
@@ -44,10 +44,22 @@ def args():
         p.error("invalid repeats or token budget")
     if a.original and (a.quick or a.ablation):
         p.error("original data is evaluation-only")
-    if a.device == "hip" and any(
-        k in os.environ for k in ["ASPEC_HIP_NATIVE", "ASPEC_HIP_Q8_ONLY"]
+    if any(
+        k in os.environ
+        for k in [
+            "ASPEC_CPU_NATIVE",
+            "ASPEC_CPU_NATIVE_DOT",
+            "ASPEC_CPU_NATIVE_SUM",
+            "ASPEC_SCALAR",
+            "ASPEC_HIP_NATIVE",
+            "ASPEC_HIP_Q8_ONLY",
+            "ASPEC_HIP_NATIVE_DOT",
+            "ASPEC_HIP_NATIVE_SUM",
+            "ASPEC_HIP_SHAPES",
+            "ASPEC_LLAMA_VERBOSE",
+        ]
     ):
-        p.error("unset HIP diagnostics for benchmark")
+        p.error("unset diagnostic overrides for benchmark")
     return a
 
 
@@ -103,7 +115,7 @@ def get_data(a):
         else ["core-replacement", "holdout", "extension"]
     )
     data = [dict(item, split=s) for s in splits for item in inputs(s)]
-    if len(set(d["id"] for d in data)) != len(data):
+    if len({d["id"] for d in data}) != len(data):
         raise ValueError("duplicate workload id")
     return (
         [data[0], next(x for x in data if x["category"] == "repeat")]
@@ -150,26 +162,48 @@ def main():
         "--calibrate",
     ]
     git = (ROOT / ".git").exists()
-    meta = dict(
-        device=a.device,
-        seed=a.seed,
-        repeats=a.repeats,
-        tokens=a.tokens,
-        threads=a.threads,
-        args=opts,
-        model_sha256=digest(ROOT / model),
-        engine_sha256=digest(ROOT / exe),
-        llama_sha256=digest(ROOT / f".deps/runtime-{a.device}/lib/libllama.so"),
-        source=execute(["git", "rev-parse", "HEAD"]) if git else None,
-        dirty=bool(execute(["git", "status", "--porcelain"])) if git else None,
-        variants=variants,
-        cases=len(data),
-        dataset_hash=hashlib.sha256(
+    meta = {
+        "device": a.device,
+        "seed": a.seed,
+        "repeats": a.repeats,
+        "tokens": a.tokens,
+        "threads": a.threads,
+        "args": opts,
+        "model_sha256": digest(ROOT / model),
+        "engine_sha256": digest(ROOT / exe),
+        "llama_sha256": digest(ROOT / f".deps/runtime-{a.device}/lib/libllama.so"),
+        "cpu_kernels_sha256": digest(
+            ROOT / f".deps/runtime-{a.device}/lib/libggml-cpu.so"
+        ),
+        "source": execute(["git", "rev-parse", "HEAD"]) if git else None,
+        "dirty": bool(
+            execute(
+                [
+                    "git",
+                    "status",
+                    "--porcelain",
+                    "--",
+                    "apps",
+                    "include",
+                    "src",
+                    "benchmarks",
+                    "configs",
+                    "python",
+                    "CMakeLists.txt",
+                    "CMakePresets.json",
+                ]
+            )
+        )
+        if git
+        else None,
+        "variants": variants,
+        "cases": len(data),
+        "dataset_hash": hashlib.sha256(
             json.dumps(data, sort_keys=True).encode()
         ).hexdigest(),
-        warmup_per_variant=1,
-        started_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    )
+        "warmup_per_variant": 1,
+        "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
     if a.device == "hip":
         meta["hip_sha256"] = digest(ROOT / ".deps/runtime-hip/lib/libggml-hip.so")
     dump(dest / "manifest.json", meta)
@@ -227,19 +261,19 @@ def main():
                         result["metrics"].update(adapter.between(start, end))
                     check(result)
                     batch.append(
-                        dict(
-                            case=item["id"],
-                            split=item["split"],
-                            category=item["category"],
-                            variant=name,
-                            repeat=repeat,
-                            order=order,
-                            group_order=idx,
-                            ipc_ms=ipc_ms,
-                            start_ms=start,
-                            end_ms=end,
-                            out=result,
-                        )
+                        {
+                            "case": item["id"],
+                            "split": item["split"],
+                            "category": item["category"],
+                            "variant": name,
+                            "repeat": repeat,
+                            "order": order,
+                            "group_order": idx,
+                            "ipc_ms": ipc_ms,
+                            "start_ms": start,
+                            "end_ms": end,
+                            "out": result,
+                        }
                     )
                 baseline = next(x["out"] for x in batch if x["variant"] == "baseline")
                 reference = ref.setdefault(item["id"], baseline)
@@ -306,6 +340,7 @@ def main():
     ]
     proc = subprocess.run(
         [str(ROOT / exe), "--replay"],
+        check=False,
         input="".join(json.dumps(x) + "\n" for x in decisions),
         text=True,
         capture_output=True,

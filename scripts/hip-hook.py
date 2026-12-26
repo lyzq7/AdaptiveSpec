@@ -1,8 +1,8 @@
-"""仅向固定 SHA 的两个下载文件加 HIP 分派点。未识别的修改一律中止。"""
+"""仅向固定 SHA 的三个下载文件加 HIP 分派点。未识别的修改一律中止。"""
 
-from pathlib import Path
 import hashlib
 import tarfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / ".deps/llama/ggml/src/ggml-cuda"
@@ -79,3 +79,37 @@ if not header.is_symlink():
     header.symlink_to(target)
 if header.resolve() != target:
     raise ValueError("unexpected include path")
+head = (
+    "void ggml_cuda_op_soft_max(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {"
+)
+point = "    const bool use_f16 = (src1 && src1->type == GGML_TYPE_F16);"
+patch(
+    "softmax.cu",
+    "6ce9561f41823e5f8fae9f9058bcb9ed4d103cd62ed3f8997c9b097cf023d192",
+    [
+        (
+            head,
+            """
+#ifdef GGML_USE_HIP
+#include "aspec_masked_softmax.cuh"
+#endif
+"""
+            + head,
+        ),
+        (
+            point,
+            """
+#ifdef GGML_USE_HIP
+    if (aspec_try_masked(ctx, dst, scale, max_bias)) return;
+#endif
+"""
+            + point,
+        ),
+    ],
+)
+link = SRC / "aspec_masked_softmax.cuh"
+masked = ROOT / "src/gpu/masked_softmax.cuh"
+if not link.is_symlink():
+    link.symlink_to(masked)
+if link.resolve() != masked:
+    raise ValueError("unexpected softmax include")

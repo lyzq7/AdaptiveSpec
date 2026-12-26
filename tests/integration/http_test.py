@@ -1,10 +1,8 @@
 """真实本机 HTTP 协议、重载、取消、超时、断连、重启前清理和逐 token 隔离。"""
 
 import argparse
-import concurrent.futures as futures
 import http.client
 import json
-from pathlib import Path
 import queue
 import socket
 import statistics
@@ -12,6 +10,8 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent import futures
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
@@ -206,7 +206,7 @@ def stress(srv, pool, count, build):
     seen = []
     for offset in range(0, count, 4):
         seen.extend(pool.map(one, range(offset, min(count, offset + 4))))
-    check(len(set(r["serial"] for r in seen)) == count, "duplicate serial")
+    check(len({r["serial"] for r in seen}) == count, "duplicate serial")
     return seen
 
 

@@ -1,5 +1,8 @@
 # 本机进展
-阶段：初始化。WSL2 Ubuntu 26.04.1，16 vCPU Core Ultra 9 285H（AVX2/FMA/AVX-VNNI），15 GiB 内存、4 GiB swap。主机有 RX 9070 XT 与 Arc 140T，未见 NVIDIA/CUDA。D 盘约 126 GiB 可用，不能按虚拟盘标称 1 TiB 分配。
+当前阶段为验证、冻结测量与讲义编写。已完成的功能、已修复问题和命令输出见下方按时序记录，未完成项以 TASKS.md 为准。原设计与原始 24 条仍缺失。
+
+## 设备与启动记录
+WSL2 Ubuntu 26.04.1，16 vCPU Core Ultra 9 285H（AVX2/FMA/AVX-VNNI），15 GiB 内存、4 GiB swap。主机有 RX 9070 XT 与 Arc 140T，未见 NVIDIA/CUDA。D 盘约 126 GiB 可用，不能按虚拟盘标称 1 TiB 分配。
 已通过本人设备的 PowerShell 执行连接与工具安装。GCC 15.2、CMake 4.2.3、Ninja 1.13.2、Python 3.14、Git 2.53。官方模型校验通过。原工作目录与新 WSL 目录没有旧设计或 24 条原始输入。先按新需求和隔离替代集执行。
 下一步：构建后端与基线；独立正确性验证优先。进行中和未完成项详见 TASKS.md。安装日志 .local/apt.log；原始实验统一放 results/。无性能结论。
 
@@ -33,3 +36,8 @@ HTTP 只监听 IPv4 回环，独占线程、等待计时器、断连与主动取
 
 ## HIP 复测与调度消融
 results/checks/hip-all.txt 三套通过（含 1.7B DFlash2），stable-hip-fa0.jsonl 168 条与基线一致，results/learned-hip/summary.json 五种模式 75 条零差异，K3 1.007×、K7 0.929×、辅助 0.797×、树 0.687×。results/micro/hip*.csv 四次独立 GPU 微测，FP64 参考最大误差 1.31e-6 内。首版非阻塞流的计数检查失败，改为同流清零与读回、显式同步后每轮 direct 和 HIP Graph 各 17952 次均正确。新增基于历史匹配分桶的条件收益筛选及逐轮回放，results/checks/gate.txt 31 项通过。正在用 24 条开发集进行开关对照。
+
+## 跨请求与精度回归
+results/checks/batch-failure.txt 保留 CPU 首次受限合批第六项的首个偏差；shift-cpu-native.csv 显示 15 组物理平移有 8 组整行变化。单改点积/归一化仍有 9/6 组。补齐两处 FP64 累加后 shift-both.csv 为 0。GPU 原始稳定路径平移 13 组微差，补齐 PV 与 masked softmax 后消失。results/checks/{cpu-full,hip-precise}-logits.csv 各 486 组全词表逐值比较相等。CPU post-reduction.txt 六套全过；已将数字探针加入 CTest。results/micro/batch-{cpu,hip}.jsonl 各四种调度、四轮、八请求，所有 ID 一致；121→40 次前向，CPU 4069→4095 ms，HIP 937→751 ms（HIP 为升级平移核之前的实测，需复测）。连续合批是独立研究入口，HTTP 仍是单工作线程。
+开发用 results/ablation/{cpu,hip} 共 432 请求全部正确，288 条自适应日志已回放。筛选相对不筛选的改善不足 1%，仅作为探索依据。固定默认筛选开启，CPU 8 线程，HIP 4 线程 + 99 层上限，非 Flash，4096 上下文，batch=256，贪心最大 48。开始七模式、五轮同机交错比较，留出集与扩展集均未用于选择策略。
+HIP 增补两个 mask 精度的独立参考后，results/checks/hip-precise.txt 五套全过，含 486 组真模型全词表、三类草稿与 196 条内核微测。当前冻结后运行目录 results/final/{cpu,hip}，未完成测量不作为最终结论。

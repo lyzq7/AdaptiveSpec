@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+
 from client import ROOT
 
 MODES = {

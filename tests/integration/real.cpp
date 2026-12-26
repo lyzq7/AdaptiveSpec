@@ -187,3 +187,56 @@ TEST_F(Real, TreeDecode) {
     EXPECT_EQ(r.ids, baseline(*model, req).ids);
     EXPECT_TRUE(std::ranges::any_of(r.rounds, [](const Round& s) { return s.rows > 1 + s.proposed; }));
 }
+
+#include "adaptivespec/batching.hpp"
+TEST_F(Real, ContinuousAndPrefix) {
+    std::vector<Request> jobs{{"This is the start of a message about cache coherence:", 9},
+                              {"This is the start of a message about memory:", 7},
+                              {"This is the start of a message about memory:", 7},
+                              {"请用中文回答这个问题：太阳", 11},
+                              {"Another independent request.", 5}};
+    std::vector<Arrival> arrivals;
+    std::vector<Tokens> refs;
+    for (size_t i = 0; i < jobs.size(); ++i) {
+        arrivals.push_back({jobs[i], static_cast<int>(i)});
+        refs.push_back(baseline(*model, jobs[i]).ids);
+    }
+    auto batched = continuous(*model, arrivals, {3, 4, model->kv_bytes_per_token() * 128});
+    auto cached = prefix_series(*model, jobs);
+    EXPECT_GT(batched.mixed_steps, 0);
+    EXPECT_GT(batched.shared_steps, 0);
+    EXPECT_GT(batched.joined, 0);
+    EXPECT_LE(batched.peak_computed, 128);
+    EXPECT_EQ(cached.sequences[2].reused, cached.sequences[2].prompt_tokens - 1);
+    EXPECT_GT(cached.sequences[1].reused, 5);
+    EXPECT_EQ(cached.sequences[3].reused, 0);
+    for (size_t i = 0; i < jobs.size(); ++i) {
+        EXPECT_EQ(batched.sequences[i].ids, refs[i]) << i;
+        EXPECT_EQ(cached.sequences[i].ids, refs[i]) << i;
+    }
+    for (int i = 0; i < 4; ++i)
+        EXPECT_EQ(model->past(i), 0);
+}
+TEST_F(Real, ContextLimitAndRecovery) {
+    std::string long_text;
+    while (model->tokenize(long_text + " x").size() + 32 < 2048)
+        long_text += std::string(" x x x x x x x x x x x x x x x x");
+    auto n = model->tokenize(long_text).size();
+    ASSERT_GT(n, 1950u);
+    ASSERT_LT(n, 2048u);
+    Request req{long_text, 128};
+    auto ref = baseline(*model, req);
+    NGram draft;
+    Fixed k(8);
+    auto actual = speculative(*model, req, draft, k);
+    EXPECT_EQ(actual.stop, ref.stop);
+    EXPECT_EQ(actual.ids, ref.ids);
+    EXPECT_GT(actual.prefill_calls, 10);
+    EXPECT_TRUE(actual.stop == "eos" || actual.stop == "context");
+    if (actual.stop == "context") {
+        EXPECT_EQ(n + actual.ids.size(), 2048u);
+    }
+    EXPECT_THROW(baseline(*model, {long_text + long_text, 1}), std::length_error);
+    EXPECT_EQ(model->past(), 0);
+    EXPECT_EQ(baseline(*model, {"Good morning", 1}).ids.size(), 1u);
+}

@@ -64,6 +64,27 @@ int main() {
             report("path", text.size(), tree.rows.size(), 3, single, row);
         }
     }
+    // 在同一 KV 空间先写另一条路径，平移本序列的物理槽号而不改变逻辑位置。
+    // 浮点归约若按物理下标分组，屏蔽项虽然为 0，也可能改变求和舍入。
+    for (int n : {23, 121, 249}) {
+        Tokens sample(n);
+        for (int j = 0; j < n; j++)
+            sample[j] = j * 3 + 1;
+        b.clear();
+        b.ingest(sample, 0);
+        auto original = copy_row(b, n - 1);
+        for (int offset : {1, 5, 16, 32, 67}) {
+            b.clear();
+            std::vector<Row> extra;
+            for (int j = 0; j < offset; j++)
+                extra.push_back({100 + j, j, 2, j == offset - 1});
+            b.run(extra);
+            b.ingest(sample, 0);
+            report("shift", n, offset, n - 1, original, copy_row(b, n - 1));
+        }
+    }
+    if (std::getenv("ASPEC_SHIFT_ONLY"))
+        return 0;
     std::mt19937 rng(321);
     Tokens prefix(1500), tail(24);
     for (auto& t : prefix)

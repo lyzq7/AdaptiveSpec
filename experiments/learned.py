@@ -6,6 +6,7 @@ import json
 import random
 import statistics
 from pathlib import Path
+
 from client import Client
 
 MODEL = "models/Qwen3-1.7B-Q8_0.gguf"
@@ -82,16 +83,16 @@ def main():
     for name in plans:
         group = [x for x in rows if x["name"] == name]
         elapsed = sum(x["metrics"]["latency_ms"] for x in group)
-        summary[name] = dict(
-            n=len(group),
-            total_ms=elapsed,
-            speedup=summary.get("baseline", {}).get("total_ms", elapsed) / elapsed,
-            tokens_s=1000 * sum(x["generated"] for x in group) / elapsed,
-            draft_ms=statistics.mean(x["metrics"]["draft_ms"] for x in group),
-            calls=sum(x["metrics"]["target_calls"] for x in group),
-            accepted=sum(x["metrics"]["accepted"] for x in group),
-            proposed=sum(x["metrics"]["proposed"] for x in group),
-        )
+        summary[name] = {
+            "n": len(group),
+            "total_ms": elapsed,
+            "speedup": summary.get("baseline", {}).get("total_ms", elapsed) / elapsed,
+            "tokens_s": 1000 * sum(x["generated"] for x in group) / elapsed,
+            "draft_ms": statistics.mean(x["metrics"]["draft_ms"] for x in group),
+            "calls": sum(x["metrics"]["target_calls"] for x in group),
+            "accepted": sum(x["metrics"]["accepted"] for x in group),
+            "proposed": sum(x["metrics"]["proposed"] for x in group),
+        }
     (a.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(summary)
 

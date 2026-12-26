@@ -1,11 +1,12 @@
 """输出原始线程扫描与同机标量/向量化交替测试，勿与其他占用大量 CPU 的任务并跑。"""
 
-import os
+import contextlib
 import json
+import os
 import random
 import statistics
-import contextlib
-from client import Client, ROOT
+
+from client import ROOT, Client
 from workloads import divergence
 
 SEED = 303

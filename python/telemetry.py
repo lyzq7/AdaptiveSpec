@@ -63,11 +63,11 @@ class Adapter:
     def between(self, begin_ms, end_ms):
         """仅统计落入请求区间的计数器读数，过短请求返回空值。"""
         rows = [r for r in list(self.rows) if begin_ms <= r[0] <= end_ms]
-        return dict(
-            gpu_samples=len(rows),
-            gpu_pct=sum(r[1] for r in rows) / len(rows) if rows else None,
-            vram_mib=max((r[2] for r in rows), default=None),
-        )
+        return {
+            "gpu_samples": len(rows),
+            "gpu_pct": sum(r[1] for r in rows) / len(rows) if rows else None,
+            "vram_mib": max((r[2] for r in rows), default=None),
+        }
 
 
 if __name__ == "__main__":

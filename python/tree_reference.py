@@ -1,7 +1,8 @@
 """第 26–39、97 讲的可执行参考。纯 FP64 合成权重，不用于声称真实模型加速。"""
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 import torch
 import torch.nn.functional as F
 

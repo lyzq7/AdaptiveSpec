@@ -4,6 +4,7 @@
 #define GGML_COMMON_DECL_HIP
 #include "ggml-common.h"
 #define ASPEC_STANDALONE
+#include "../src/gpu/masked_softmax.cuh"
 #include "../src/gpu/stable_q8.cuh"
 #include <algorithm>
 #include <chrono>
@@ -185,6 +186,45 @@ void projections(hipStream_t s, std::mt19937& rng) {
     test.template operator()<9>(9);
     test.template operator()<9>(12);
 }
+template <class Mask> void softmax(hipStream_t s, std::mt19937& rng) {
+    constexpr int n = 773, m = 9, heads = 8;
+    std::vector<float> input(n * m * heads), out(input.size());
+    std::vector<Mask> mask(m * n);
+    std::uniform_real_distribution<float> random(-50.f, 50.f);
+    for (auto& v : input)
+        v = random(rng);
+    for (int r = 0; r < m; ++r)
+        for (int j = 0; j < n; ++j)
+            mask[r * n + j] = Mask(j < 25 + r && j != 3 ? 0.f : -INFINITY);
+    Buffer<float> x(input.size()), y(out.size());
+    Buffer<Mask> bias(mask.size());
+    x.load(input.data());
+    bias.load(mask.data());
+    auto loop = [&] { aspec_masked<<<m * heads, 32, 0, s>>>(x.p, bias.p, y.p, n, m, n, .125f); };
+    loop();
+    check(hipStreamSynchronize(s));
+    y.read(out.data());
+    double worst = 0;
+    for (int r = 0; r < m * heads; ++r) {
+        std::vector<double> ref(n);
+        double total = 0, actual = 0;
+        for (int j = 0; j < n; ++j) {
+            ref[j] = std::exp(.125 * input[r * n + j] + float(mask[(r % m) * n + j]));
+            total += ref[j];
+        }
+        for (int j = 0; j < n; ++j) {
+            auto v = out[r * n + j];
+            if (!std::isfinite(v) || (ref[j] == 0 && v != 0))
+                throw std::runtime_error("visible masked logit");
+            actual += v;
+            worst = std::max(worst, std::abs(v - ref[j] / total));
+        }
+        if (std::abs(actual - 1) > 1e-6 || worst > 1e-6)
+            throw std::runtime_error("softmax error");
+    }
+    measure(sizeof(Mask) == 4 ? "masked32" : "masked16", s, n, m, heads, 80, 1,
+            bias.bytes + x.bytes + y.bytes, worst, loop);
+}
 void attention(hipStream_t s, std::mt19937& rng) {
     constexpr int kv = 4, h = 8;
     for (int len : {128, 1024, 2048})
@@ -207,8 +247,12 @@ void attention(hipStream_t s, std::mt19937& rng) {
                 };
                 auto a = desc(dw.p, d, n), b = desc(dx.p, d, m), c = desc(dy.p, n, m);
                 auto loop = [&] {
-                    aspec_attention_dot<<<dim3((n + 3) / 4, m, h), dim3(32, 4), 0, s>>>(a, b, c, d, n,
-                                                                                        h / kv);
+                    if (pv)
+                        aspec_attention_dot<double>
+                            <<<dim3((n + 3) / 4, m, h), dim3(32, 4), 0, s>>>(a, b, c, d, n, h / kv);
+                    else
+                        aspec_attention_dot<float>
+                            <<<dim3((n + 3) / 4, m, h), dim3(32, 4), 0, s>>>(a, b, c, d, n, h / kv);
                 };
                 loop();
                 check(hipStreamSynchronize(s));
@@ -247,6 +291,8 @@ int main() {
                   << "op,trial,n,m,d,repeats,nodes,bytes,device_us,wall_us,max_abs\n";
         projections(stream.s, rng);
         attention(stream.s, rng);
+        softmax<float>(stream.s, rng);
+        softmax<__half>(stream.s, rng);
         copies(stream.s);
         commands(stream.s);
     } catch (const std::exception& e) {

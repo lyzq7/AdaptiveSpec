@@ -31,8 +31,9 @@ TEST(Learned, FeatureInjectionAndRollback) {
         EXPECT_EQ(b->past(), 0);
         EXPECT_EQ(actual.target.calls,
                   actual.prefill_calls + static_cast<int64_t>(actual.rounds.size()));
-        if (width > 1)
+        if (width > 1) {
             EXPECT_GT(actual.rounds.at(0).rows, 8);
+        }
     }
     std::stop_source src;
     req.emit = [&](Token) { src.request_stop(); };

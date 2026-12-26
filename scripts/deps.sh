@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 scripts/fetch.py
+python3 scripts/cpu-hook.py
 device=${DEVICE:-cpu}
 case "$device" in
   cpu) flags=(-DGGML_CUDA=OFF -DGGML_HIP=OFF) ;;

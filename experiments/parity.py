@@ -2,8 +2,9 @@
 
 import argparse
 import json
+
 from client import ROOT, Client
-from workloads import inputs, MODES, divergence
+from workloads import MODES, divergence, inputs
 
 
 def main():

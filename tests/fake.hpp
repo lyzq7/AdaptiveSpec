@@ -13,6 +13,8 @@ class Fake final : public Backend {
     std::vector<size_t> widths;
     bool allow_rm = true, wrong_count = false, miss_write = false;
     int fail_call = -1;
+    uint64_t kv_size = 0;
+    uint64_t kv_bytes_per_token() const override { return kv_size; }
     std::function<Token(View)> predict = [](View t) { return (t.back() % 4) + 1; };
     std::function<void()> hook{};
     Tokens tokenize(std::string_view text) const override {
