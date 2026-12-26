@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 scripts/fetch.py
+python3 scripts/backend_revision.py
 python3 scripts/cpu-hook.py
 device=${DEVICE:-cpu}
 case "$device" in
@@ -17,7 +18,8 @@ cmake -S .deps/llama -B ".deps/build-$device" -G Ninja \
   -DLLAMA_BUILD_COMMON=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_TOOLS=OFF \
   -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF \
   -DGGML_NATIVE="${NATIVE:-ON}" -DGGML_LLAMAFILE=OFF -DGGML_CPU_REPACK=OFF \
-  -DGGML_OPENMP=ON -DGGML_CCACHE=ON "${flags[@]}"
+  -DGIT_EXE:STRING=OFF -DGGML_OPENMP=ON -DGGML_CCACHE=ON "${flags[@]}"
 cmake --build ".deps/build-$device" -j "${JOBS:-6}"
 cmake --install ".deps/build-$device"
+python3 scripts/backend_revision.py --check "$root"
 scripts/runtime-id.sh "$device" >"$root/.aspec-build-id"

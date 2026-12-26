@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 device=${1:?cpu/hip/cuda}
-files=(scripts/deps.sh scripts/fetch.py scripts/cpu-hook.py src/backend/stable_reduction.hpp)
+files=(scripts/deps.sh scripts/fetch.py scripts/backend_revision.py scripts/cpu-hook.py src/backend/stable_reduction.hpp)
 if [[ $device == hip ]];then
   files+=(scripts/hip-hook.py requirements-rocm.lock src/gpu/*.cuh)
 fi

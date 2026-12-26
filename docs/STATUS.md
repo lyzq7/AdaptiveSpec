@@ -89,3 +89,7 @@ Release、Debug、ASan、UBSan 与 Coverage 各过 10 个 CTest；TSan 核心 41
 
 ## 独立交互调试
 通过交付目录的 PowerShell 入口实跑交互 GDB。首次遇到外部符号服务确认，讲义程序改为在本次进程内关闭 debuginfod，再次启动直接命中。实测 finish 得到 accepted=1、next=3、rejected=true，继续后测试通过且终端退出码 0。VS Code 受限模式下仍可用该入口。
+
+## 预标定对照与上游版本修复
+四轮 A-B-B-A 各 120 条都通过，按需标定首条 hardware 服务时间 3740/4486 ms，预先标定后 256/269 ms。首轮压力实验和四轮完整复核共 600 条。见 results/quality/extras-audit.jsonl。
+8135c32 在无 Git 的新目录重新编译，10 个 CTest 全部通过，但上游尝试从 Git 读取版本，打印 fatal，两套原工作区库甚至误取了父提交。新增构建元数据处理与 CTest。回归先在旧库报错，再在新库与两种设备共六项通过。仅 libggml-base.so 的文件散列改变。构建指纹使用固定的处理脚本。准备重新构建无 Git 的快照，并在加入版本探针后复测各配置。

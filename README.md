@@ -70,7 +70,7 @@ scripts/bootstrap.sh --full
 python3 scripts/environment.py
 ```
 
-`scripts/prepare.sh` 单独准备依赖，`scripts/build.sh release` 构建，`scripts/test.sh release` 测试。GoogleTest、cpp-httplib、nlohmann/json、llama.cpp 和三个 GGUF 的版本与 SHA256 在 [fetch.py](scripts/fetch.py)。CPU、HIP 分别安装到 `.deps/runtime-cpu` 与 `.deps/runtime-hip`。自写内核通过 [CPU](scripts/cpu-hook.py) 和 [HIP](scripts/hip-hook.py) 的受控注入点构建。厂商依赖与模型不提交 Git。模型约 610 MiB、1.7 GiB、284 MiB，另需源码、构建和虚拟环境空间。
+`scripts/prepare.sh` 单独准备依赖，`scripts/build.sh release` 构建，`scripts/test.sh release` 测试。GoogleTest、cpp-httplib、nlohmann/json、llama.cpp 和三个 GGUF 的版本与 SHA256 在 [fetch.py](scripts/fetch.py)。CPU、HIP 分别安装到 `.deps/runtime-cpu` 与 `.deps/runtime-hip`。自写内核通过 [CPU](scripts/cpu-hook.py) 和 [HIP](scripts/hip-hook.py) 的受控注入点构建。[版本校验](scripts/backend_revision.py) 从已锁定的上游修订构建 `7b923e60af99-aspec` 标签。安装后用 `ggml_commit()` 读取共享库本身，避免抓到父仓库的提交号。厂商依赖与模型不提交 Git。模型约 610 MiB、1.7 GiB、284 MiB，另需源码、构建和虚拟环境空间。
 
 AMD 路径在可见 `/dev/dxg`、兼容主机驱动和 RX 9070 XT 的这台电脑上实测。ROCm SDK 使用单独的 `.venv-rocm`，未替换主机驱动。当前锁文件针对 gfx1201。NVIDIA CUDA 仅保留上游构建入口，未在本机验证。
 

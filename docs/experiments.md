@@ -23,6 +23,12 @@ scripts/bootstrap.sh --full --hip
 (source scripts/rocm-env.sh && ASPEC_LLAMA_VERBOSE=1 build/hip/aspec --config configs/hip.json --mode baseline --prompt Hello --max-tokens 1)
 ```
 
+### 后端版本如何确定
+
+上游压缩包没有 `.git`。第一次洁净构建的 10 组测试全过，但 `ggml_commit()` 返回 `unknown`，在父目录是 Git 仓库时还会读到无关的父提交。已验证旧 CPU 与 HIP 库分别返回 `dcedbb5` 和 `e4ae47a`。这两个字符串不能当作 llama.cpp 来源。历史实验应使用 [源码锁](../scripts/fetch.py)、运行时二进制散列和各自 manifest。最新版本在校验原文件后跳过父目录 Git 探测，并对安装的库实读 `7b923e60af99-aspec`，后缀表示包含本仓库的改动。重新链接前后分别比较 CPU/HIP 的 llama、ggml-base、ggml-cpu 和设备库，所列文件中仅 ggml-base 的内容变化。旧报告保留原始指纹。
+
+`python3 scripts/backend_revision.py --check .deps/runtime-cpu` 检查已安装 CPU 后端。HIP 对应 `.deps/runtime-hip`。新 CTest 目标 `backend_revision` 另测重复应用、跳过有本地改动的文件、拒绝未知原件和符号链接。
+
 ## 七模式对照
 
 [正式报告](BENCHMARK_REPORT.md) 含计时口径、区间、分类与每组的汇总 CSV。两份 manifest 记录有效配置、模型、引擎与共享库的 SHA256。仓库后续增加了参数与特征行检查，保留原始测量目录以区分版本。复测使用不存在的目录，防止与旧结果混杂。
