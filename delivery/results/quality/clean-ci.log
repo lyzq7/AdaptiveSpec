@@ -1,0 +1,247 @@
+### no-model release
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- The C compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done (2.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: <clean-project>/build/ci-release
+[1/50] Building CXX object CMakeFiles/aspec_core.dir/src/backend/backend.cpp.o
+[2/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/session.cpp.o
+[3/50] Building CXX object CMakeFiles/aspec_core.dir/src/scheduler/batching.cpp.o
+[4/50] Building CXX object CMakeFiles/aspec_core.dir/src/backend/greedy.cpp.o
+[5/50] Building CXX object CMakeFiles/aspec_core.dir/src/metrics/memory.cpp.o
+[6/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/speculative.cpp.o
+[7/50] Building CXX object CMakeFiles/aspec_core.dir/src/policy/adaptive.cpp.o
+[8/50] Building CXX object CMakeFiles/aspec_core.dir/src/policy/calibration.cpp.o
+[9/50] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/verify.cpp.o
+[10/50] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/tree.cpp.o
+[11/50] Building CXX object CMakeFiles/aspec_core.dir/src/draft/ngram.cpp.o
+[12/50] Building CXX object CMakeFiles/aspec_core.dir/src/draft/lattice.cpp.o
+[13/50] Building CXX object CMakeFiles/aspec_core.dir/src/cache/cache.cpp.o
+[14/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/baseline.cpp.o
+[15/50] Linking CXX static library libaspec_core.a
+[16/50] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/auxiliary.cpp.o
+[17/50] Building CXX object CMakeFiles/aspec_llama.dir/src/backend/llama.cpp.o
+[18/50] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/dflash.cpp.o
+[19/50] Building CXX object deps/gtest/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[20/50] Linking CXX static library libaspec_llama.a
+[21/50] Building CXX object CMakeFiles/aspec_runtime.dir/src/scheduler/dispatcher.cpp.o
+[22/50] Building CXX object CMakeFiles/aspec_runtime.dir/src/engine/runtime.cpp.o
+[23/50] Linking CXX static library libaspec_runtime.a
+[24/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/backend.cpp.o
+[25/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/simd.cpp.o
+[26/50] Building CXX object CMakeFiles/aspec.dir/apps/cli.cpp.o
+[27/50] Building CXX object deps/gtest/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[28/50] Linking CXX static library lib/libgtest.a
+[29/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/cache.cpp.o
+[30/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/batching.cpp.o
+[31/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/dispatcher.cpp.o
+[32/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/draft.cpp.o
+[33/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/policy.cpp.o
+[34/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/speculative.cpp.o
+[35/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/tree.cpp.o
+[36/50] Building CXX object CMakeFiles/ngram_bench.dir/benchmarks/ngram.cpp.o
+[37/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/lattice.cpp.o
+[38/50] Building CXX object CMakeFiles/cpu_bench.dir/benchmarks/cpu.cpp.o
+[39/50] Building CXX object CMakeFiles/logit_probe.dir/experiments/logit_probe.cpp.o
+[40/50] Linking CXX static library lib/libgtest_main.a
+[41/50] Linking CXX executable aspec
+[42/50] Linking CXX executable ngram_bench
+[43/50] Linking CXX executable cpu_bench
+[44/50] Linking CXX executable logit_probe
+[45/50] Building CXX object CMakeFiles/batch_bench.dir/benchmarks/batch.cpp.o
+[46/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/runtime.cpp.o
+[47/50] Linking CXX executable batch_bench
+[48/50] Linking CXX executable unit_tests
+[49/50] Building CXX object CMakeFiles/aspec_server.dir/apps/server.cpp.o
+[50/50] Linking CXX executable aspec_server
+Test project <clean-project>/build/ci-release
+    Start 1: unit
+1/1 Test #1: unit .............................   Passed    0.23 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+unit    =   0.23 sec*proc (1 test)
+
+Total Test time (real) =   0.23 sec
+### no-model asan
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- The C compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done (2.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: <clean-project>/build/ci-asan
+[1/50] Building CXX object CMakeFiles/aspec_core.dir/src/backend/backend.cpp.o
+[2/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/session.cpp.o
+[3/50] Building CXX object CMakeFiles/aspec_core.dir/src/backend/greedy.cpp.o
+[4/50] Building CXX object CMakeFiles/aspec_core.dir/src/scheduler/batching.cpp.o
+[5/50] Building CXX object CMakeFiles/aspec_core.dir/src/metrics/memory.cpp.o
+[6/50] Building CXX object CMakeFiles/aspec_core.dir/src/policy/adaptive.cpp.o
+[7/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/speculative.cpp.o
+[8/50] Building CXX object CMakeFiles/aspec_core.dir/src/policy/calibration.cpp.o
+[9/50] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/verify.cpp.o
+[10/50] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/tree.cpp.o
+[11/50] Building CXX object CMakeFiles/aspec_core.dir/src/draft/ngram.cpp.o
+[12/50] Building CXX object CMakeFiles/aspec_core.dir/src/draft/lattice.cpp.o
+[13/50] Building CXX object CMakeFiles/aspec_core.dir/src/cache/cache.cpp.o
+[14/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/baseline.cpp.o
+[15/50] Linking CXX static library libaspec_core.a
+[16/50] Building CXX object CMakeFiles/aspec_llama.dir/src/backend/llama.cpp.o
+[17/50] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/auxiliary.cpp.o
+[18/50] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/dflash.cpp.o
+[19/50] Building CXX object deps/gtest/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[20/50] Linking CXX static library libaspec_llama.a
+[21/50] Building CXX object deps/gtest/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[22/50] Linking CXX static library lib/libgtest.a
+[23/50] Building CXX object CMakeFiles/aspec_runtime.dir/src/scheduler/dispatcher.cpp.o
+[24/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/backend.cpp.o
+[25/50] Building CXX object CMakeFiles/aspec_runtime.dir/src/engine/runtime.cpp.o
+[26/50] Linking CXX static library libaspec_runtime.a
+[27/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/simd.cpp.o
+[28/50] Building CXX object CMakeFiles/aspec.dir/apps/cli.cpp.o
+[29/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/batching.cpp.o
+[30/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/draft.cpp.o
+[31/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/cache.cpp.o
+[32/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/speculative.cpp.o
+[33/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/dispatcher.cpp.o
+[34/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/policy.cpp.o
+[35/50] Building CXX object CMakeFiles/ngram_bench.dir/benchmarks/ngram.cpp.o
+[36/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/lattice.cpp.o
+[37/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/tree.cpp.o
+[38/50] Building CXX object CMakeFiles/logit_probe.dir/experiments/logit_probe.cpp.o
+[39/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/runtime.cpp.o
+[40/50] Linking CXX static library lib/libgtest_main.a
+[41/50] Building CXX object CMakeFiles/cpu_bench.dir/benchmarks/cpu.cpp.o
+[42/50] Linking CXX executable aspec
+[43/50] Linking CXX executable unit_tests
+[44/50] Linking CXX executable ngram_bench
+[45/50] Linking CXX executable cpu_bench
+[46/50] Linking CXX executable logit_probe
+[47/50] Building CXX object CMakeFiles/batch_bench.dir/benchmarks/batch.cpp.o
+[48/50] Linking CXX executable batch_bench
+[49/50] Building CXX object CMakeFiles/aspec_server.dir/apps/server.cpp.o
+[50/50] Linking CXX executable aspec_server
+Test project <clean-project>/build/ci-asan
+    Start 1: unit
+1/1 Test #1: unit .............................   Passed    2.15 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+unit    =   2.15 sec*proc (1 test)
+
+Total Test time (real) =   2.15 sec
+### no-model ubsan
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- The C compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done (2.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: <clean-project>/build/ci-ubsan
+[1/50] Building CXX object CMakeFiles/aspec_core.dir/src/backend/backend.cpp.o
+[2/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/session.cpp.o
+[3/50] Building CXX object CMakeFiles/aspec_core.dir/src/backend/greedy.cpp.o
+[4/50] Building CXX object CMakeFiles/aspec_core.dir/src/scheduler/batching.cpp.o
+[5/50] Building CXX object CMakeFiles/aspec_core.dir/src/metrics/memory.cpp.o
+[6/50] Building CXX object CMakeFiles/aspec_core.dir/src/policy/adaptive.cpp.o
+[7/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/speculative.cpp.o
+[8/50] Building CXX object CMakeFiles/aspec_core.dir/src/policy/calibration.cpp.o
+[9/50] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/verify.cpp.o
+[10/50] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/tree.cpp.o
+[11/50] Building CXX object CMakeFiles/aspec_core.dir/src/draft/lattice.cpp.o
+[12/50] Building CXX object CMakeFiles/aspec_core.dir/src/draft/ngram.cpp.o
+[13/50] Building CXX object CMakeFiles/aspec_core.dir/src/cache/cache.cpp.o
+[14/50] Building CXX object CMakeFiles/aspec_core.dir/src/engine/baseline.cpp.o
+[15/50] Linking CXX static library libaspec_core.a
+[16/50] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/auxiliary.cpp.o
+[17/50] Building CXX object CMakeFiles/aspec_llama.dir/src/backend/llama.cpp.o
+[18/50] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/dflash.cpp.o
+[19/50] Building CXX object deps/gtest/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[20/50] Linking CXX static library libaspec_llama.a
+[21/50] Building CXX object deps/gtest/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[22/50] Linking CXX static library lib/libgtest.a
+[23/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/backend.cpp.o
+[24/50] Building CXX object CMakeFiles/aspec_runtime.dir/src/scheduler/dispatcher.cpp.o
+[25/50] Building CXX object CMakeFiles/aspec_runtime.dir/src/engine/runtime.cpp.o
+[26/50] Linking CXX static library libaspec_runtime.a
+[27/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/simd.cpp.o
+[28/50] Building CXX object CMakeFiles/aspec.dir/apps/cli.cpp.o
+[29/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/batching.cpp.o
+[30/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/cache.cpp.o
+[31/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/draft.cpp.o
+[32/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/dispatcher.cpp.o
+[33/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/speculative.cpp.o
+[34/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/policy.cpp.o
+[35/50] Building CXX object CMakeFiles/ngram_bench.dir/benchmarks/ngram.cpp.o
+[36/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/lattice.cpp.o
+[37/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/tree.cpp.o
+[38/50] Building CXX object CMakeFiles/logit_probe.dir/experiments/logit_probe.cpp.o
+[39/50] Building CXX object CMakeFiles/cpu_bench.dir/benchmarks/cpu.cpp.o
+[40/50] Linking CXX static library lib/libgtest_main.a
+[41/50] Linking CXX executable aspec
+[42/50] Linking CXX executable ngram_bench
+[43/50] Linking CXX executable cpu_bench
+[44/50] Linking CXX executable logit_probe
+[45/50] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/runtime.cpp.o
+[46/50] Linking CXX executable unit_tests
+[47/50] Building CXX object CMakeFiles/batch_bench.dir/benchmarks/batch.cpp.o
+[48/50] Linking CXX executable batch_bench
+[49/50] Building CXX object CMakeFiles/aspec_server.dir/apps/server.cpp.o
+[50/50] Linking CXX executable aspec_server
+Test project <clean-project>/build/ci-ubsan
+    Start 1: unit
+1/1 Test #1: unit .............................   Passed    1.48 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+unit    =   1.48 sec*proc (1 test)
+
+Total Test time (real) =   1.48 sec
+test_distribution_and_pairs (__main__.Performance.test_distribution_and_pairs) ... ok
+test_forward_accounting (__main__.Performance.test_forward_accounting) ... ok
+test_replayed_candidates_and_escaping (__main__.Performance.test_replayed_candidates_and_escaping) ... ok
+test_three_indices (__main__.Performance.test_three_indices) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.974s
+
+OK
+CI core commands completed without model tests

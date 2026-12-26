@@ -1,0 +1,250 @@
+[
+  {
+    "device": "cpu",
+    "libraries": {
+      "libggml-base.so": {
+        "workspace": {
+          "sha256": "bf591d958622fa48cd0eb02fb2720320e02b5b298b4d89913d1c3fbcb004f332",
+          "root_in_strings": true,
+          "export_names_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "dynamic_symbols": 734,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "text_bytes": 689556,
+          "text_sha256": "9535c459fd70cd67e727a37f91b89841c747a0dcd25a5815cc67b4e5657edc6c",
+          "rodata_bytes": 85955,
+          "rodata_sha256": "e416b9882a856c0e588089090a2bad2b5e474abd69aa1652399ae0c89e48ae2e"
+        },
+        "clean": {
+          "sha256": "bc78c08f59feb9a2ddf187d8591f328b2ea3deca12be76778ada207ed2e741d7",
+          "root_in_strings": true,
+          "export_names_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "dynamic_symbols": 734,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "text_bytes": 689556,
+          "text_sha256": "346852d74d76f89193c63d14f267eb27aeb32c830c61ff254d2985f69992bfad",
+          "rodata_bytes": 86019,
+          "rodata_sha256": "0e532c4d4c1577417b3c229280c4034d287c57c2c96d53ff750d71e8964c1db0"
+        }
+      },
+      "libggml-cpu.so": {
+        "workspace": {
+          "sha256": "b046c08abed99e4f81545fa66aac9ed7842192684744d8585fc0512475fc90d5",
+          "root_in_strings": true,
+          "export_names_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "dynamic_symbols": 607,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "text_bytes": 1036778,
+          "text_sha256": "b4d3fb154a46db0303c1274c9e831fb558c588f0e6a8194790549d5008254b08",
+          "rodata_bytes": 128128,
+          "rodata_sha256": "d5dcd9c82390767fcaba14d7996c59f102d68d61c8fcdfcfb3b75391d44d8ad9"
+        },
+        "clean": {
+          "sha256": "810e478a5df2d31b8f8f25a292d5753977b36963b4644ea9369b17695f5c241d",
+          "root_in_strings": true,
+          "export_names_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "dynamic_symbols": 607,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "text_bytes": 1036778,
+          "text_sha256": "4036d91a5726c18e2c4b3b9a36397b82168e2d01d708dfc159f929fd55545b46",
+          "rodata_bytes": 128192,
+          "rodata_sha256": "7edc4499e6c65a3321ec0ff1a591637bf4ba21bc492a948971f139800a08722f"
+        }
+      },
+      "libggml.so": {
+        "workspace": {
+          "sha256": "9a4bcba7ab4f623ce1f28bdf8deea54ac7de83a1559961bf3e7bd014215e107e",
+          "root_in_strings": true,
+          "export_names_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "dynamic_symbols": 24,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "text_bytes": 23916,
+          "text_sha256": "90e6eb45df0f456a99aceb864846cc7fc82a9aebbff532482c068e55ff61b7da",
+          "rodata_bytes": 1045,
+          "rodata_sha256": "487d02a1ebef8a1ef64ad5c779576d48807b17ee55337fca6d856ee88e9b4265"
+        },
+        "clean": {
+          "sha256": "3809d22375ef157c58d89f46eafbfbcd8ff265c209f5b99001a89dc9e66d126e",
+          "root_in_strings": true,
+          "export_names_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "dynamic_symbols": 24,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "text_bytes": 23916,
+          "text_sha256": "b3808c670922ab40cf5e13a60707c0b172852b304d74d192f41e8e5a2ebe63ce",
+          "rodata_bytes": 1053,
+          "rodata_sha256": "fdfcbaeffbf2bb0aeb520c006780ca6b57e07d42cde3ecd84fc96094746a2e4b"
+        }
+      },
+      "libllama.so": {
+        "workspace": {
+          "sha256": "31b9398ffbf4d938d85e4df0cdd951dae4c7675947ca1b83785a83d8a82cf711",
+          "root_in_strings": true,
+          "export_names_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "dynamic_symbols": 6670,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "text_bytes": 3711988,
+          "text_sha256": "a403afab699b12628e6e94238b5e603278f488907ec05ed45dee6b13a3f08c64",
+          "rodata_bytes": 327128,
+          "rodata_sha256": "b3d001f5c436bd5c47b0f475a117de9c6fd9fc15247d4a292739bfb63463db51"
+        },
+        "clean": {
+          "sha256": "41ebd579626c9552e335ab4506d05922af959371594f3fd40d6dfc9eed67aa8f",
+          "root_in_strings": true,
+          "export_names_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "dynamic_symbols": 6670,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "text_bytes": 3711988,
+          "text_sha256": "c6643531bff92292d851b707c301c262b7a0018c32b760ae81301b2acacae5d0",
+          "rodata_bytes": 328856,
+          "rodata_sha256": "31da24428f67f96f415a35d7b8301abd715d2bf24234eacff268d52528b2d4f6"
+        }
+      }
+    },
+    "logit_csv_sha256": "e255f0c4894e21092e020f3b244e8b91498ce231c471a316a7b85184fdbcd546",
+    "logit_rows": 486
+  },
+  {
+    "device": "hip",
+    "libraries": {
+      "libggml-base.so": {
+        "workspace": {
+          "sha256": "bf591d958622fa48cd0eb02fb2720320e02b5b298b4d89913d1c3fbcb004f332",
+          "root_in_strings": true,
+          "export_names_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "dynamic_symbols": 734,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "text_bytes": 689556,
+          "text_sha256": "9535c459fd70cd67e727a37f91b89841c747a0dcd25a5815cc67b4e5657edc6c",
+          "rodata_bytes": 85955,
+          "rodata_sha256": "e416b9882a856c0e588089090a2bad2b5e474abd69aa1652399ae0c89e48ae2e"
+        },
+        "clean": {
+          "sha256": "f979303a6096955e6fa66fcb5ecddc0d64fe14f60dfeafbb0d58e92ff7408410",
+          "root_in_strings": true,
+          "export_names_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "dynamic_symbols": 734,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "1e0c010a2ae5725c3d714b1f2452df33b8c60c5ac56847392e4c964e9b1b066f",
+          "text_bytes": 689556,
+          "text_sha256": "346852d74d76f89193c63d14f267eb27aeb32c830c61ff254d2985f69992bfad",
+          "rodata_bytes": 86019,
+          "rodata_sha256": "813d23373308149c8896910d2bee5e13b927f41c864c297026abbcc2d155fb91"
+        }
+      },
+      "libggml-cpu.so": {
+        "workspace": {
+          "sha256": "1cde6d02a4aec30c87bad9d78797af496264fe7e9a7829bb47509b89d373289f",
+          "root_in_strings": true,
+          "export_names_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "dynamic_symbols": 607,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "text_bytes": 1036778,
+          "text_sha256": "b4d3fb154a46db0303c1274c9e831fb558c588f0e6a8194790549d5008254b08",
+          "rodata_bytes": 128128,
+          "rodata_sha256": "d5dcd9c82390767fcaba14d7996c59f102d68d61c8fcdfcfb3b75391d44d8ad9"
+        },
+        "clean": {
+          "sha256": "1fce6bfead366962bef49dd487886f78325e165a6ceb6b072289404243b51e38",
+          "root_in_strings": true,
+          "export_names_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "dynamic_symbols": 607,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8fa19f21285de1ce5a63fc9dd644ace96c680262654632d6e7f40b07197f90b9",
+          "text_bytes": 1036778,
+          "text_sha256": "4036d91a5726c18e2c4b3b9a36397b82168e2d01d708dfc159f929fd55545b46",
+          "rodata_bytes": 128192,
+          "rodata_sha256": "200bec18ed16dba15fe7e7a536c9c3f58578a5f870cadc2e42b218c38de672d6"
+        }
+      },
+      "libggml-hip.so": {
+        "workspace": {
+          "sha256": "895476d6890bf9a6ab22186c42bb546e6a4df9adfbf3c9d5b2db42923191212d",
+          "root_in_strings": true,
+          "export_names_sha256": "1a37bd58840319f41c38eb56ddd0d560acce7173c5846bb81b80cde6932dff82",
+          "dynamic_symbols": 1685,
+          "hip_cuid_symbols": 150,
+          "names_except_hip_cuid_sha256": "a65bf585691993637a3a6d9c68f67d44f5ccbfb5bbb29fb34b4bf87da10db210",
+          "text_bytes": 15259908,
+          "text_sha256": "3f5f116163d35782f4ef1c536ae8540b9f047bac3286c6b57ab5b316d33f8704",
+          "rodata_bytes": 1423288,
+          "rodata_sha256": "0fe592a86ab3ae6c020e80f59644e340d976e4dd72b2462ef63a2ec38bd03d7e"
+        },
+        "clean": {
+          "sha256": "1e62774fbe9dc953636a9a23e8534d202d08d1e237c075b8b3dfa0a8b364a010",
+          "root_in_strings": true,
+          "export_names_sha256": "a6f0ec468b4015180861f4f8307b57807c81d465e61a704b8f960783f0515b0d",
+          "dynamic_symbols": 1685,
+          "hip_cuid_symbols": 150,
+          "names_except_hip_cuid_sha256": "a65bf585691993637a3a6d9c68f67d44f5ccbfb5bbb29fb34b4bf87da10db210",
+          "text_bytes": 15259908,
+          "text_sha256": "fe186566c4c25c96ea50e38202a5fd3b5bb2bd76877410829b8d2446e3b7671e",
+          "rodata_bytes": 1424168,
+          "rodata_sha256": "f1620a01bb6b3f58e05cee7b28a15cff10e69df8c73996a01b4819f5c0bacb17"
+        }
+      },
+      "libggml.so": {
+        "workspace": {
+          "sha256": "b360e2b97a695d79cc2cdd3593d4c93ac7d6adb98a456f607b30a22d210738e2",
+          "root_in_strings": true,
+          "export_names_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "dynamic_symbols": 24,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "text_bytes": 23196,
+          "text_sha256": "d8abdfc24c5c93015bd03d1ee402bb172df916e8926f9423908a2285c874d634",
+          "rodata_bytes": 1045,
+          "rodata_sha256": "487d02a1ebef8a1ef64ad5c779576d48807b17ee55337fca6d856ee88e9b4265"
+        },
+        "clean": {
+          "sha256": "4d43821bc7dd4bca155f3c4b1fb7b7652deed1ccb30d08313adb0eb017e3ec1e",
+          "root_in_strings": true,
+          "export_names_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "dynamic_symbols": 24,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "8ebb8f2a89ad1e49ec089139494bfc923d0765af43cac5037dd57f92a5babb01",
+          "text_bytes": 23196,
+          "text_sha256": "ff77efb5b36271cec4ccd8371f0288dc3b4ed20882e60cad3bdb625a5d83eb28",
+          "rodata_bytes": 1053,
+          "rodata_sha256": "0cf3678592e534ad69fb6fcfdd9bb92b7c1b9464e80b56d609037ebf4771c024"
+        }
+      },
+      "libllama.so": {
+        "workspace": {
+          "sha256": "3bfe00ded22e6e934b345d3860146e981edf6f2776570f14c127877e040f276c",
+          "root_in_strings": true,
+          "export_names_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "dynamic_symbols": 6670,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "text_bytes": 3711988,
+          "text_sha256": "a403afab699b12628e6e94238b5e603278f488907ec05ed45dee6b13a3f08c64",
+          "rodata_bytes": 327128,
+          "rodata_sha256": "b3d001f5c436bd5c47b0f475a117de9c6fd9fc15247d4a292739bfb63463db51"
+        },
+        "clean": {
+          "sha256": "b01ef190145dc1bc7dee350af48938ff9df18f7efb0e9edf80a905c13d5d99a9",
+          "root_in_strings": true,
+          "export_names_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "dynamic_symbols": 6670,
+          "hip_cuid_symbols": 0,
+          "names_except_hip_cuid_sha256": "dc011892bca8eb4cc925311635f1fb8eee9c1262483ed5f9cb49a4ab9447746b",
+          "text_bytes": 3711988,
+          "text_sha256": "c6643531bff92292d851b707c301c262b7a0018c32b760ae81301b2acacae5d0",
+          "rodata_bytes": 328856,
+          "rodata_sha256": "79ad744a759bd080b026154eefa96082ff5926c310f9616a38854a51a4687db1"
+        }
+      }
+    },
+    "logit_csv_sha256": "5b182958efc3cd1bed661e5d1cd34e442c0907f8fc3c180c200784e2dea39d13",
+    "logit_rows": 486
+  }
+]

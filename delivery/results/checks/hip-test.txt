@@ -1,0 +1,67 @@
+Test project <project>/build/hip
+    Start 1: unit
+1/2 Test #1: unit .............................   Passed    0.04 sec
+    Start 2: real
+2/2 Test #2: real .............................***Failed    4.61 sec
+Running main() from <project>/.deps/gtest/googletest/src/gtest_main.cc
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from Real
+[ RUN      ] Real.Tokenizer
+[       OK ] Real.Tokenizer (0 ms)
+[ RUN      ] Real.IndependentGreedy
+ Paris. The capital of Italy is Rome. The capital of | TTFT 103.051 ms, TPOT 6.30631 ms
+[       OK ] Real.IndependentGreedy (243 ms)
+[ RUN      ] Real.RecomputeVsIncremental
+[       OK ] Real.RecomputeVsIncremental (226 ms)
+[ RUN      ] Real.ManyRollbacksAndRebuild
+[       OK ] Real.ManyRollbacksAndRebuild (160 ms)
+[ RUN      ] Real.FixedMatchesAndBatches
+[       OK ] Real.FixedMatchesAndBatches (1186 ms)
+[ RUN      ] Real.AdaptivePolicy
+ms: 4.33447 4.86892 5.58939 7.62075 
+ms: 4.30047 4.79375 5.70989 7.75385 
+[       OK ] Real.AdaptivePolicy (622 ms)
+[ RUN      ] Real.BranchMask
+<project>/tests/integration/real.cpp:168: Failure
+Expected equality of these values:
+  parallel
+    Which is: { 3853, 45440, 271, 17 }
+  seq
+    Which is: { 3853, 45440, 271, 90 }
+path=0
+
+<project>/tests/integration/real.cpp:168: Failure
+Expected equality of these values:
+  parallel
+    Which is: { 3853, 45440, 271, 17 }
+  seq
+    Which is: { 3853, 45440, 271, 90 }
+path=0
+
+[  FAILED  ] Real.BranchMask (108 ms)
+[ RUN      ] Real.TreeDecode
+[       OK ] Real.TreeDecode (231 ms)
+[----------] 8 tests from Real (2779 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (4220 ms total)
+[  PASSED  ] 7 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] Real.BranchMask
+
+ 1 FAILED TEST
+
+
+50% tests passed, 1 tests failed out of 2
+
+Label Time Summary:
+correctness    =   4.61 sec*proc (1 test)
+real           =   4.61 sec*proc (1 test)
+unit           =   0.04 sec*proc (1 test)
+
+Total Test time (real) =   4.65 sec
+
+The following tests FAILED:
+	  2 - real (Failed)                                     correctness real
+Errors while running CTest

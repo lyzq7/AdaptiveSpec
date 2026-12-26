@@ -1,0 +1,6 @@
+results/** binary linguist-generated=true
+extra-runs/** binary linguist-generated=true
+*.html binary linguist-generated=true
+*.zip binary
+*.gz binary
+SHA256SUMS text eol=lf

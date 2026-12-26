@@ -1,0 +1,47 @@
+-- Configuring done (0.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: <project>/build/asan
+[1/6] Linking CXX executable logit_probe
+[2/6] Linking CXX executable learned_tests
+[3/6] Linking CXX executable real_tests
+[4/6] Linking CXX executable aspec
+[5/6] Linking CXX executable batch_bench
+[6/6] Linking CXX executable aspec_server
+ninja: no work to do.
+Test project <project>/build/asan
+      Start  1: unit
+ 1/11 Test  #1: unit .............................   Passed    2.46 sec
+      Start  2: backend_revision
+ 2/11 Test  #2: backend_revision .................   Passed    0.06 sec
+      Start  3: performance
+ 3/11 Test  #3: performance ......................   Passed   14.73 sec
+      Start  4: datasets
+ 4/11 Test  #4: datasets .........................   Passed    0.04 sec
+      Start  5: torch
+ 5/11 Test  #5: torch ............................   Passed    2.20 sec
+      Start  6: learned
+ 6/11 Test  #6: learned ..........................   Passed    9.36 sec
+      Start  7: logits
+ 7/11 Test  #7: logits ...........................   Passed   30.87 sec
+      Start  8: cli
+ 8/11 Test  #8: cli ..............................   Passed    5.24 sec
+      Start  9: http
+ 9/11 Test  #9: http .............................   Passed   11.50 sec
+      Start 10: http_precalibrated
+10/11 Test #10: http_precalibrated ...............   Passed    8.13 sec
+      Start 11: real
+11/11 Test #11: real .............................   Passed   42.24 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Label Time Summary:
+correctness    =  84.77 sec*proc (6 tests)
+integration    =   5.24 sec*proc (1 test)
+performance    =  14.73 sec*proc (1 test)
+python         =   2.30 sec*proc (3 tests)
+real           = 107.34 sec*proc (6 tests)
+regression     =  14.73 sec*proc (1 test)
+stress         =  19.63 sec*proc (2 tests)
+unit           =   2.46 sec*proc (1 test)
+
+Total Test time (real) = 126.83 sec

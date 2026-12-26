@@ -1,0 +1,370 @@
+llama 7b923e60af99239b876f33c192b736623ab573cf
+gtest v1.17.0
+json v3.12.0
+httplib v0.28.0
+Qwen3-0.6B-Q8_0.gguf 9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031
+Qwen3-1.7B-Q8_0.gguf 061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a
+qwen3-17b-dflash2-q4mix-d2t64k-hQ4_0.gguf ab0bea0d40c34f8ebf13301d1d5095de69d3795c197e7f64d495b3abc0b4d76f
+Collecting torch@ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl#sha256=35103e180214793207f95d7e12e100ecba3ace6f5fb37e1fcefbb07e096ed180 (from -r requirements.lock (line 25))
+  Using cached https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl (196.3 MB)
+Collecting colorlog==6.12.0 (from -r requirements.lock (line 1))
+  Using cached colorlog-6.12.0-py3-none-any.whl.metadata (11 kB)
+Collecting contourpy==1.4.0 (from -r requirements.lock (line 2))
+  Using cached contourpy-1.4.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler==0.12.1 (from -r requirements.lock (line 3))
+  Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting filelock==4.7.0 (from -r requirements.lock (line 4))
+  Using cached filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting fonttools==4.69.1 (from -r requirements.lock (line 5))
+  Using cached fonttools-4.69.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting fsspec==2026.9.0 (from -r requirements.lock (line 6))
+  Using cached fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting gcovr==8.9 (from -r requirements.lock (line 7))
+  Using cached gcovr-8.9-py3-none-any.whl.metadata (12 kB)
+Collecting Jinja2==3.1.6 (from -r requirements.lock (line 8))
+  Using cached jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting kiwisolver==1.5.1 (from -r requirements.lock (line 9))
+  Using cached kiwisolver-1.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting lxml==6.2.1 (from -r requirements.lock (line 10))
+  Using cached lxml-6.2.1-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+Collecting MarkupSafe==3.0.4 (from -r requirements.lock (line 11))
+  Using cached markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Collecting matplotlib==3.11.2 (from -r requirements.lock (line 12))
+  Using cached matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (80 kB)
+Collecting mpmath==1.3.0 (from -r requirements.lock (line 13))
+  Using cached mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting networkx==3.7 (from -r requirements.lock (line 14))
+  Using cached networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting numpy==2.5.5 (from -r requirements.lock (line 15))
+  Using cached numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting packaging==26.4 (from -r requirements.lock (line 16))
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow==13.0.0 (from -r requirements.lock (line 17))
+  Using cached pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting psutil==7.2.2 (from -r requirements.lock (line 18))
+  Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting Pygments==2.21.1 (from -r requirements.lock (line 19))
+  Using cached pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+Collecting pyparsing==3.3.4 (from -r requirements.lock (line 20))
+  Using cached pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting python-dateutil==4.0.0 (from -r requirements.lock (line 21))
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting ruff==0.17.8 (from -r requirements.lock (line 22))
+  Using cached ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+Collecting setuptools==84.2.1 (from -r requirements.lock (line 23))
+  Using cached setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting sympy==1.14.0 (from -r requirements.lock (line 24))
+  Using cached sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Collecting typing_extensions==4.16.0 (from -r requirements.lock (line 26))
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting tzdata==2026.6 (from -r requirements.lock (line 27))
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Using cached colorlog-6.12.0-py3-none-any.whl (12 kB)
+Using cached contourpy-1.4.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (384 kB)
+Using cached cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Using cached filelock-4.7.0-py3-none-any.whl (250 kB)
+Using cached fonttools-4.69.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.6 MB)
+Using cached fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Using cached gcovr-8.9-py3-none-any.whl (865 kB)
+Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
+Using cached kiwisolver-1.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+Using cached lxml-6.2.1-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+Using cached markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+Using cached matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (11.0 MB)
+Using cached mpmath-1.3.0-py3-none-any.whl (536 kB)
+Using cached networkx-3.7-py3-none-any.whl (2.1 MB)
+Using cached numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Using cached pygments-2.21.1-py3-none-any.whl (1.3 MB)
+Using cached pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)
+Using cached sympy-1.14.0-py3-none-any.whl (6.3 MB)
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: mpmath, tzdata, typing_extensions, sympy, setuptools, ruff, pyparsing, Pygments, psutil, pillow, packaging, numpy, networkx, MarkupSafe, lxml, kiwisolver, fsspec, fonttools, filelock, cycler, colorlog, python-dateutil, Jinja2, contourpy, torch, matplotlib, gcovr
+
+Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.4 Pygments-2.21.1 colorlog-6.12.0 contourpy-1.4.0 cycler-0.12.1 filelock-4.7.0 fonttools-4.69.1 fsspec-2026.9.0 gcovr-8.9 kiwisolver-1.5.1 lxml-6.2.1 matplotlib-3.11.2 mpmath-1.3.0 networkx-3.7 numpy-2.5.5 packaging-26.4 pillow-13.0.0 psutil-7.2.2 pyparsing-3.3.4 python-dateutil-4.0.0 ruff-0.17.8 setuptools-84.2.1 sympy-1.14.0 torch-2.14.1+cpu typing_extensions-4.16.0 tzdata-2026.6
+requirements.lock verified
+No broken requirements found.
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- llama.cpp version: 1.2.0-dev
+CMAKE_BUILD_TYPE=Release
+-- Found Git: /usr/bin/git (found version "2.53.0")
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/cc
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- ccache found, compilation results will be cached. Disable with GGML_CCACHE=OFF.
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Found OpenMP_C: -fopenmp (found version "4.5")
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+-- Found OpenMP: TRUE (found version "4.5")
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -march=native 
+-- ggml version: 1.3.0
+-- ggml commit:  7b923e60af99-aspec
+-- Configuring done (3.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: <clean-project>/.deps/build-cpu
+[1/89] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+[2/89] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[3/89] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[4/89] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[5/89] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[6/89] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[7/89] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[8/89] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+[9/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[10/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+[11/89] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[12/89] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[13/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[14/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[15/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[16/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+[17/89] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[18/89] Linking CXX shared library bin/libggml-base.so.1.3.0
+[19/89] Creating library symlink bin/libggml-base.so.1 bin/libggml-base.so
+[20/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[21/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+[22/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
+[23/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[24/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[25/89] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.o
+[26/89] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/quants.c.o
+[27/89] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[28/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/repack.cpp.o
+[29/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_12_cxx.cxx.o
+[30/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_11_cxx.cxx.o
+[31/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_9_cxx.cxx.o
+[32/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o
+[33/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_8_cxx.cxx.o
+[34/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_7_cxx.cxx.o
+[35/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_6_cxx.cxx.o
+[36/89] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+[37/89] Linking CXX shared library bin/libggml-cpu.so.1.3.0
+[38/89] Creating library symlink bin/libggml-cpu.so.1 bin/libggml-cpu.so
+[39/89] Linking CXX shared library bin/libggml.so.1.3.0
+[40/89] Creating library symlink bin/libggml.so.1 bin/libggml.so
+[41/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_5_cxx.cxx.o
+[42/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_4_cxx.cxx.o
+[43/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_3_cxx.cxx.o
+[44/89] Building CXX object src/CMakeFiles/llama.dir/llama.cpp.o
+[45/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_1_cxx.cxx.o
+[46/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_0_cxx.cxx.o
+[47/89] Building CXX object src/CMakeFiles/llama.dir/llama-arch.cpp.o
+[48/89] Building CXX object src/CMakeFiles/llama.dir/llama-adapter.cpp.o
+[49/89] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_2_cxx.cxx.o
+[50/89] Building CXX object src/CMakeFiles/llama.dir/llama-cparams.cpp.o
+[51/89] Building CXX object src/CMakeFiles/llama.dir/llama-chat.cpp.o
+[52/89] Building CXX object src/CMakeFiles/llama.dir/llama-batch.cpp.o
+[53/89] Building CXX object src/CMakeFiles/llama.dir/llama-hparams.cpp.o
+[54/89] Building CXX object src/CMakeFiles/llama.dir/llama-impl.cpp.o
+[55/89] Building CXX object src/CMakeFiles/llama.dir/llama-io.cpp.o
+[56/89] Building CXX object src/CMakeFiles/llama.dir/llama-context.cpp.o
+[57/89] Building CXX object src/CMakeFiles/llama.dir/llama-graph.cpp.o
+[58/89] Building CXX object src/CMakeFiles/llama.dir/llama-grammar.cpp.o
+[59/89] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.o
+[60/89] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.o
+[61/89] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsa-iswa.cpp.o
+[62/89] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-msa.cpp.o
+[63/89] Building CXX object src/CMakeFiles/llama.dir/llama-memory.cpp.o
+[64/89] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache.cpp.o
+[65/89] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.o
+[66/89] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.o
+[67/89] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsv4.cpp.o
+[68/89] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.o
+[69/89] Building CXX object src/CMakeFiles/llama.dir/llama-mmap.cpp.o
+[70/89] Building CXX object src/CMakeFiles/llama.dir/llama-memory-recurrent.cpp.o
+[71/89] Building CXX object src/CMakeFiles/llama.dir/llama-moe-cache.cpp.o
+[72/89] Building CXX object src/CMakeFiles/llama.dir/llama-model-saver.cpp.o
+[73/89] Building CXX object src/CMakeFiles/llama.dir/llama-sampler.cpp.o
+[74/89] Building CXX object src/CMakeFiles/llama.dir/llama-model-loader.cpp.o
+[75/89] Building CXX object src/CMakeFiles/llama.dir/unicode-data.cpp.o
+[76/89] Building CXX object src/CMakeFiles/llama.dir/llama-vocab.cpp.o
+[77/89] Building CXX object src/CMakeFiles/llama.dir/llama-model.cpp.o
+[78/89] Building CXX object vendor/hash/CMakeFiles/vendor-hash.dir/hash.cpp.o
+[79/89] Building CXX object vendor/hash/CMakeFiles/vendor-hash.dir/sha1/sha1.c.o
+[80/89] Building C object vendor/hash/CMakeFiles/vendor-hash.dir/sha256/sha256.c.o
+[81/89] Building C object vendor/wuffs/CMakeFiles/vendor-wuffs.dir/wuffs-image.c.o
+[82/89] Building C object vendor/hash/CMakeFiles/vendor-hash.dir/xxhash/xxhash.c.o
+[83/89] Linking CXX static library vendor/hash/libvendor-hash.a
+[84/89] Building CXX object src/CMakeFiles/llama.dir/llama-quant.cpp.o
+[85/89] Building CXX object src/CMakeFiles/llama.dir/unicode.cpp.o
+[86/89] Linking CXX shared library bin/libllama.so.1.2.0
+[87/89] Creating library symlink bin/libllama.so.1 bin/libllama.so
+[88/89] Building C object vendor/wuffs/CMakeFiles/vendor-wuffs.dir/wuffs-v0.4-impl.c.o
+[89/89] Linking C static library vendor/wuffs/libvendor-wuffs.a
+-- Install configuration: "Release"
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml-cpu.so.1.3.0
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml-cpu.so.1
+-- Set non-toolchain portion of runtime path of "<clean-project>/.deps/runtime-cpu/lib/libggml-cpu.so.1.3.0" to "$ORIGIN"
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml-cpu.so
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml.so.1.3.0
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml.so.1
+-- Set non-toolchain portion of runtime path of "<clean-project>/.deps/runtime-cpu/lib/libggml.so.1.3.0" to "$ORIGIN"
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml.so
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-cpu.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-alloc.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-backend.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-blas.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-cann.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-cpp.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-cuda.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-opt.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-metal.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-rpc.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-virtgpu.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-sycl.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-vulkan.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-webgpu.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-zendnn.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/ggml-openvino.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/gguf.h
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml-base.so.1.3.0
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml-base.so.1
+-- Set non-toolchain portion of runtime path of "<clean-project>/.deps/runtime-cpu/lib/libggml-base.so.1.3.0" to "$ORIGIN"
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libggml-base.so
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/cmake/ggml/ggml-config.cmake
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/cmake/ggml/ggml-config-version.cmake
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libllama.so.1.2.0
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libllama.so.1
+-- Set non-toolchain portion of runtime path of "<clean-project>/.deps/runtime-cpu/lib/libllama.so.1.2.0" to "$ORIGIN"
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/libllama.so
+-- Installing: <clean-project>/.deps/runtime-cpu/include/llama.h
+-- Installing: <clean-project>/.deps/runtime-cpu/include/llama-cpp.h
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/cmake/llama/llama-config.cmake
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/cmake/llama/llama-config-version.cmake
+-- Installing: <clean-project>/.deps/runtime-cpu/lib/pkgconfig/llama.pc
+runtime-cpu ggml_commit() = 7b923e60af99-aspec
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- The C compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found Python3: /usr/bin/python3 (found version "3.14.4") found components: Interpreter
+-- Configuring done (3.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: <clean-project>/build/release
+[1/55] Building CXX object CMakeFiles/aspec_core.dir/src/engine/session.cpp.o
+[2/55] Building CXX object CMakeFiles/aspec_core.dir/src/backend/backend.cpp.o
+[3/55] Building CXX object CMakeFiles/aspec_core.dir/src/scheduler/batching.cpp.o
+[4/55] Building CXX object CMakeFiles/aspec_core.dir/src/backend/greedy.cpp.o
+[5/55] Building CXX object CMakeFiles/aspec_core.dir/src/metrics/memory.cpp.o
+[6/55] Building CXX object CMakeFiles/aspec_core.dir/src/policy/adaptive.cpp.o
+[7/55] Building CXX object CMakeFiles/aspec_core.dir/src/engine/speculative.cpp.o
+[8/55] Building CXX object CMakeFiles/aspec_core.dir/src/policy/calibration.cpp.o
+[9/55] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/verify.cpp.o
+[10/55] Building CXX object CMakeFiles/aspec_core.dir/src/verifier/tree.cpp.o
+[11/55] Building CXX object CMakeFiles/aspec_core.dir/src/draft/ngram.cpp.o
+[12/55] Building CXX object CMakeFiles/aspec_core.dir/src/draft/lattice.cpp.o
+[13/55] Building CXX object CMakeFiles/aspec_core.dir/src/cache/cache.cpp.o
+[14/55] Building CXX object CMakeFiles/aspec_core.dir/src/engine/baseline.cpp.o
+[15/55] Linking CXX static library libaspec_core.a
+[16/55] Building CXX object CMakeFiles/aspec_llama.dir/src/backend/llama.cpp.o
+[17/55] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/auxiliary.cpp.o
+[18/55] Building CXX object CMakeFiles/aspec_llama.dir/src/draft/dflash.cpp.o
+[19/55] Building CXX object deps/gtest/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[20/55] Linking CXX static library libaspec_llama.a
+[21/55] Building CXX object CMakeFiles/aspec_runtime.dir/src/scheduler/dispatcher.cpp.o
+[22/55] Building CXX object CMakeFiles/aspec_runtime.dir/src/engine/runtime.cpp.o
+[23/55] Linking CXX static library libaspec_runtime.a
+[24/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/backend.cpp.o
+[25/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/simd.cpp.o
+[26/55] Building CXX object CMakeFiles/aspec.dir/apps/cli.cpp.o
+[27/55] Building CXX object deps/gtest/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[28/55] Linking CXX static library lib/libgtest.a
+[29/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/cache.cpp.o
+[30/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/batching.cpp.o
+[31/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/dispatcher.cpp.o
+[32/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/draft.cpp.o
+[33/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/speculative.cpp.o
+[34/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/policy.cpp.o
+[35/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/lattice.cpp.o
+[36/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/tree.cpp.o
+[37/55] Building CXX object CMakeFiles/learned_tests.dir/tests/integration/learned.cpp.o
+[38/55] Building CXX object CMakeFiles/real_tests.dir/tests/integration/reductions.cpp.o
+[39/55] Building CXX object CMakeFiles/ngram_bench.dir/benchmarks/ngram.cpp.o
+[40/55] Building CXX object CMakeFiles/cpu_bench.dir/benchmarks/cpu.cpp.o
+[41/55] Building CXX object CMakeFiles/real_tests.dir/tests/integration/real.cpp.o
+[42/55] Building CXX object CMakeFiles/logit_probe.dir/experiments/logit_probe.cpp.o
+[43/55] Linking CXX static library lib/libgtest_main.a
+[44/55] Linking CXX executable aspec
+[45/55] Linking CXX executable learned_tests
+[46/55] Linking CXX executable real_tests
+[47/55] Linking CXX executable ngram_bench
+[48/55] Linking CXX executable cpu_bench
+[49/55] Linking CXX executable logit_probe
+[50/55] Building CXX object CMakeFiles/unit_tests.dir/tests/unit/runtime.cpp.o
+[51/55] Linking CXX executable unit_tests
+[52/55] Building CXX object CMakeFiles/batch_bench.dir/benchmarks/batch.cpp.o
+[53/55] Linking CXX executable batch_bench
+[54/55] Building CXX object CMakeFiles/aspec_server.dir/apps/server.cpp.o
+[55/55] Linking CXX executable aspec_server
+ninja: no work to do.
+Test project <clean-project>/build/release
+      Start  1: unit
+ 1/11 Test  #1: unit .............................   Passed    0.23 sec
+      Start  2: backend_revision
+ 2/11 Test  #2: backend_revision .................   Passed    0.06 sec
+      Start  3: performance
+ 3/11 Test  #3: performance ......................   Passed    1.01 sec
+      Start  4: datasets
+ 4/11 Test  #4: datasets .........................   Passed    0.04 sec
+      Start  5: torch
+ 5/11 Test  #5: torch ............................   Passed    2.63 sec
+      Start  6: learned
+ 6/11 Test  #6: learned ..........................   Passed    7.76 sec
+      Start  7: logits
+ 7/11 Test  #7: logits ...........................   Passed   30.12 sec
+      Start  8: cli
+ 8/11 Test  #8: cli ..............................   Passed    3.69 sec
+      Start  9: http
+ 9/11 Test  #9: http .............................   Passed   12.43 sec
+      Start 10: http_precalibrated
+10/11 Test #10: http_precalibrated ...............   Passed    9.11 sec
+      Start 11: real
+11/11 Test #11: real .............................   Passed   62.71 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Label Time Summary:
+correctness    = 103.33 sec*proc (6 tests)
+integration    =   3.69 sec*proc (1 test)
+performance    =   1.01 sec*proc (1 test)
+python         =   2.73 sec*proc (3 tests)
+real           = 125.83 sec*proc (6 tests)
+regression     =   1.01 sec*proc (1 test)
+stress         =  21.54 sec*proc (2 tests)
+unit           =   0.23 sec*proc (1 test)
+
+Total Test time (real) = 129.80 sec

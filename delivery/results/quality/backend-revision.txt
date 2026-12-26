@@ -1,0 +1,29 @@
+Pinned backend library metadata verification
+Full revision: 7b923e60af99239b876f33c192b736623ab573cf
+
+runtime-cpu ggml_commit() = 7b923e60af99-aspec
+runtime-hip ggml_commit() = 7b923e60af99-aspec
+
+SHA256 before and after setting the backend revision label
+(only ggml-base changed among the following files)
+.deps/runtime-cpu/lib/libllama.so
+  before  31b9398ffbf4d938d85e4df0cdd951dae4c7675947ca1b83785a83d8a82cf711
+  after   31b9398ffbf4d938d85e4df0cdd951dae4c7675947ca1b83785a83d8a82cf711
+.deps/runtime-cpu/lib/libggml-base.so
+  before  b908d763ce8c665af416847efbc4f9ecf1ae2336483b0a3b5604695771d7c267
+  after   bf591d958622fa48cd0eb02fb2720320e02b5b298b4d89913d1c3fbcb004f332
+.deps/runtime-cpu/lib/libggml-cpu.so
+  before  b046c08abed99e4f81545fa66aac9ed7842192684744d8585fc0512475fc90d5
+  after   b046c08abed99e4f81545fa66aac9ed7842192684744d8585fc0512475fc90d5
+.deps/runtime-hip/lib/libllama.so
+  before  3bfe00ded22e6e934b345d3860146e981edf6f2776570f14c127877e040f276c
+  after   3bfe00ded22e6e934b345d3860146e981edf6f2776570f14c127877e040f276c
+.deps/runtime-hip/lib/libggml-base.so
+  before  2b34ade4864963dd02d796748242c3c3de624879203e873a9e8df7c83cccee90
+  after   bf591d958622fa48cd0eb02fb2720320e02b5b298b4d89913d1c3fbcb004f332
+.deps/runtime-hip/lib/libggml-cpu.so
+  before  1cde6d02a4aec30c87bad9d78797af496264fe7e9a7829bb47509b89d373289f
+  after   1cde6d02a4aec30c87bad9d78797af496264fe7e9a7829bb47509b89d373289f
+.deps/runtime-hip/lib/libggml-hip.so
+  before  895476d6890bf9a6ab22186c42bb546e6a4df9adfbf3c9d5b2db42923191212d
+  after   895476d6890bf9a6ab22186c42bb546e6a4df9adfbf3c9d5b2db42923191212d

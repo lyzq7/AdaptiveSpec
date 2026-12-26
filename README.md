@@ -6,7 +6,7 @@ Hardware-Aware Adaptive Speculative Decoding Engine
 
 在本地 CPU 或 AMD HIP 上，用同一份 Qwen3 GGUF 比较普通贪心、固定长度和自适应投机解码。主线问题很具体。给定同一提示，能否在输出 ID 与停止原因保持一致的前提下，用更少的目标前向缩短总时间？
 
-[学习入口](docs/00-learning-roadmap.md) · [源码导航](docs/source-reading-guide.md) · [接口](docs/API.md) · [七模式实测](docs/BENCHMARK_REPORT.md) · [最终验收](docs/FINAL_REPORT.md) · [局限](docs/LIMITATIONS.md)
+[离线读本与实验下载](delivery/README.md) · [学习入口](docs/00-learning-roadmap.md) · [源码导航](docs/source-reading-guide.md) · [接口](docs/API.md) · [七模式实测](docs/BENCHMARK_REPORT.md) · [最终验收](docs/FINAL_REPORT.md) · [局限](docs/LIMITATIONS.md)
 
 ## 本机实测摘要
 

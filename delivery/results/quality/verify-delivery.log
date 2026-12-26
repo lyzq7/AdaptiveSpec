@@ -1,0 +1,7 @@
+final cpu 1680 records OK
+final hip 1680 records OK
+ablation cpu 216 records OK
+ablation hip 216 records OK
+match cpu 216 records OK
+match hip 216 records OK
+{"matrix_requests": 4224, "adaptive_rounds": 68818, "cli_replay": true, "logit_rows": 972, "fresh_logit_rows": 972, "core_covered": "1770/1868", "service_runs": 5, "boundary": [{"device": "cpu", "records": 62, "stops": {"context": 13, "eos": 36, "length": 9, "error": 4}, "replay": true, "adaptive_rounds": 98}, {"device": "hip", "records": 62, "stops": {"context": 13, "eos": 36, "length": 9, "error": 4}, "replay": true, "adaptive_rounds": 98}], "smoke_requests": 28, "benchmark_report_matches": true}

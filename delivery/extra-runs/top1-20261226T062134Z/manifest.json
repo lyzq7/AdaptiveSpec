@@ -1,0 +1,40 @@
+{
+  "seed": 73086,
+  "repeats": 1,
+  "tokens": 24,
+  "modes": [
+    "baseline",
+    "fixed2",
+    "fixed4",
+    "fixed8",
+    "acceptance",
+    "cost",
+    "hardware"
+  ],
+  "smoke": true,
+  "cases": 4,
+  "common_args": [
+    "--sequences",
+    1,
+    "--context",
+    4096,
+    "--threads",
+    4,
+    "--gpu-layers",
+    99,
+    "--batch",
+    256,
+    "--calibrate"
+  ],
+  "device_flag": "--hip-argmax",
+  "source": "4842d26f659257714174dcda12eef9e3c6c53fa0",
+  "dirty": false,
+  "binary_sha256": "43066f7ad6e52bccdb3092d08f4a91e6d9867cdb9a1cfa0e6e67bcf55ccd922d",
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "hip_sha256": "895476d6890bf9a6ab22186c42bb546e6a4df9adfbf3c9d5b2db42923191212d",
+  "data_sha256": "8134dd903fca0d651d15de1f6f4df8655724b729fcf4f5b1cb9a5c04aa62141d",
+  "records": 56,
+  "mismatches": 0,
+  "batched_gpu_calls": 69,
+  "raw_sha256": "c91e7e67bea31fce3e4783928e7ec2fb78472b7311dcf48c07ec36393a8f941b"
+}

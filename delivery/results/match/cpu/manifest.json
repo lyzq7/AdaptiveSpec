@@ -1,0 +1,81 @@
+{
+  "device": "cpu",
+  "seed": 20261226,
+  "repeats": 3,
+  "tokens": 48,
+  "threads": 8,
+  "args": [
+    "--threads",
+    8,
+    "--context",
+    4096,
+    "--batch",
+    256,
+    "--model",
+    "models/Qwen3-0.6B-Q8_0.gguf",
+    "--gpu-layers",
+    0,
+    "--calibrate"
+  ],
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "engine_sha256": "fef4226004cb20eaa3bb5f7a0cdaadc7be559665e65a268ae0a094c73e838ba2",
+  "llama_sha256": "31b9398ffbf4d938d85e4df0cdd951dae4c7675947ca1b83785a83d8a82cf711",
+  "cpu_kernels_sha256": "b046c08abed99e4f81545fa66aac9ed7842192684744d8585fc0512475fc90d5",
+  "source": "10eb671bb96271fb09f09a643950d6785e8cef8c",
+  "dirty": false,
+  "variants": {
+    "baseline": {
+      "mode": "baseline"
+    },
+    "hardware": {
+      "mode": "hardware"
+    },
+    "min3": {
+      "mode": "hardware",
+      "min_match": 3
+    }
+  },
+  "cases": 24,
+  "dataset_hash": "eaf807e19ae261411e84a8f3325aa8f6ef106873eabf3873efd34fae2d8a8ee1",
+  "warmup_per_variant": 1,
+  "started_utc": "2026-12-26T06:51:29Z",
+  "runtime": {
+    "argmax": "avx2",
+    "batch": 256,
+    "calibration_ms": 8725.001743,
+    "context": 4096,
+    "flash": false,
+    "gpu_layers": 0,
+    "kv_bytes_per_token": 114688,
+    "profile": {
+      "gpu_layers": 0,
+      "kv_bytes": 114688,
+      "long_ctx": 512,
+      "long_ms": [
+        60.33765,
+        45.930437,
+        120.427342,
+        95.384289
+      ],
+      "short_ctx": 32,
+      "short_ms": [
+        35.288558,
+        48.304062,
+        90.247069,
+        197.900963
+      ],
+      "threads": 8,
+      "weight_bytes": 633495552
+    },
+    "sequences": 4,
+    "threads": 8,
+    "vocab_size": 151936,
+    "weights_bytes": 633495552
+  },
+  "adapter_status": "not sampled",
+  "load_ms": 470.834805,
+  "finished_utc": "2026-12-26T07:01:38Z",
+  "records": 216,
+  "mismatches": 0,
+  "raw_sha256": "44f285bc9a3edd364f58b85068cb9138c4a86157b494ca96c277c0fd20aca055"
+}

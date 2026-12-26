@@ -1,0 +1,96 @@
+{
+  "device": "hip",
+  "seed": 20261226,
+  "repeats": 5,
+  "tokens": 48,
+  "threads": 4,
+  "args": [
+    "--threads",
+    4,
+    "--context",
+    4096,
+    "--batch",
+    256,
+    "--model",
+    "models/Qwen3-0.6B-Q8_0.gguf",
+    "--gpu-layers",
+    99,
+    "--calibrate"
+  ],
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "engine_sha256": "dfe50297ecc63089117755fbbd6352514f28addf48ee146204a03d5a3a5d9c80",
+  "llama_sha256": "3bfe00ded22e6e934b345d3860146e981edf6f2776570f14c127877e040f276c",
+  "cpu_kernels_sha256": "1cde6d02a4aec30c87bad9d78797af496264fe7e9a7829bb47509b89d373289f",
+  "source": "3fdacf8f4913869a20e55c9a583d9a543c9181ca",
+  "dirty": false,
+  "variants": {
+    "baseline": {
+      "mode": "baseline"
+    },
+    "fixed2": {
+      "mode": "fixed",
+      "k": 2
+    },
+    "fixed4": {
+      "mode": "fixed",
+      "k": 4
+    },
+    "fixed8": {
+      "mode": "fixed",
+      "k": 8
+    },
+    "acceptance": {
+      "mode": "acceptance"
+    },
+    "cost": {
+      "mode": "cost"
+    },
+    "hardware": {
+      "mode": "hardware"
+    }
+  },
+  "cases": 48,
+  "dataset_hash": "ccebc24d5c502637ff26ca0ed4d8ba3df707a3a62a1cc3e827bf76941d9b4585",
+  "warmup_per_variant": 1,
+  "started_utc": "2026-12-26T05:27:48Z",
+  "hip_sha256": "68cc78c6e73922ef5faeab56b80c9798e5b7ecc390bad8dfc284955824cf0a36",
+  "runtime": {
+    "argmax": "avx2",
+    "batch": 256,
+    "calibration_ms": 748.28822,
+    "context": 4096,
+    "flash": false,
+    "gpu_layers": 99,
+    "kv_bytes_per_token": 114688,
+    "profile": {
+      "gpu_layers": 99,
+      "kv_bytes": 114688,
+      "long_ctx": 512,
+      "long_ms": [
+        6.049882,
+        9.351508,
+        11.735448,
+        17.703061
+      ],
+      "short_ctx": 32,
+      "short_ms": [
+        5.577822,
+        7.737471,
+        9.901294,
+        13.61958
+      ],
+      "threads": 4,
+      "weight_bytes": 633495552
+    },
+    "sequences": 4,
+    "threads": 4,
+    "vocab_size": 151936,
+    "weights_bytes": 633495552
+  },
+  "adapter_status": "host adapter counters",
+  "load_ms": 1508.152456,
+  "finished_utc": "2026-12-26T05:36:16Z",
+  "records": 1680,
+  "mismatches": 0,
+  "raw_sha256": "db76c724da12ae86e18310f1af89316ce7f731ff11db19a0d2253eaedb4916c2"
+}

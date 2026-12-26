@@ -1,0 +1,53 @@
+-- Configuring done (1.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: <project>/build/coverage
+[1/6] Linking CXX executable logit_probe
+[2/6] Linking CXX executable learned_tests
+[3/6] Linking CXX executable real_tests
+[4/6] Linking CXX executable aspec
+[5/6] Linking CXX executable batch_bench
+[6/6] Linking CXX executable aspec_server
+ninja: no work to do.
+Test project <project>/build/coverage
+      Start  1: unit
+ 1/11 Test  #1: unit .............................   Passed    4.96 sec
+      Start  2: backend_revision
+ 2/11 Test  #2: backend_revision .................   Passed    0.07 sec
+      Start  3: performance
+ 3/11 Test  #3: performance ......................   Passed   40.32 sec
+      Start  4: datasets
+ 4/11 Test  #4: datasets .........................   Passed    0.04 sec
+      Start  5: torch
+ 5/11 Test  #5: torch ............................   Passed    2.21 sec
+      Start  6: learned
+ 6/11 Test  #6: learned ..........................   Passed    9.38 sec
+      Start  7: logits
+ 7/11 Test  #7: logits ...........................   Passed   36.51 sec
+      Start  8: cli
+ 8/11 Test  #8: cli ..............................   Passed    5.16 sec
+      Start  9: http
+ 9/11 Test  #9: http .............................   Passed   12.32 sec
+      Start 10: http_precalibrated
+10/11 Test #10: http_precalibrated ...............   Passed    8.38 sec
+      Start 11: real
+11/11 Test #11: real .............................   Passed   41.75 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Label Time Summary:
+correctness    =  89.96 sec*proc (6 tests)
+integration    =   5.16 sec*proc (1 test)
+performance    =  40.32 sec*proc (1 test)
+python         =   2.31 sec*proc (3 tests)
+real           = 113.50 sec*proc (6 tests)
+regression     =  40.32 sec*proc (1 test)
+stress         =  20.69 sec*proc (2 tests)
+unit           =   4.96 sec*proc (1 test)
+
+Total Test time (real) = 161.10 sec
+lines: 94.8% (1770 out of 1868)
+functions: 97.9% (185 out of 189)
+branches: 58.0% (2491 out of 4293)
+lines: 93.7% (2053 out of 2190)
+functions: 97.6% (206 out of 211)
+branches: 55.2% (3111 out of 5639)

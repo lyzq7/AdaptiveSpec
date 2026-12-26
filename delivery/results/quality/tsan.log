@@ -1,0 +1,14 @@
+-- Configuring done (0.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: <project>/build/tsan
+ninja: no work to do.
+Test project <project>/build/tsan
+    Start 1: unit
+1/1 Test #1: unit .............................   Passed    4.18 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+unit    =   4.18 sec*proc (1 test)
+
+Total Test time (real) =   4.19 sec

@@ -1,0 +1,4 @@
+AdaptiveSpec: HIP top1 kernel selected
+llama_kv_cache:      ROCm0 KV buffer size =   224.00 MiB
+load_tensors:        ROCm0 model buffer size =   604.15 MiB
+load_tensors: offloaded 29/29 layers to GPU

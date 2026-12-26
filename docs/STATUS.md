@@ -1,6 +1,8 @@
 # 本机进展
 **当前状态**　2026-12-26，本机 CPU 与 AMD HIP 开发、干净源码复建、实测、回归和文档验收已完成。详细范围见 [验收报告](FINAL_REPORT.md)、[任务清单](TASKS.md) 和 [尚受限制的事项](LIMITATIONS.md)。本机可执行范围内没有正在修改的模块。下方为按时序保留的历史记录，早期“下一步”和阶段性数据以最新结论为准。
 
+**GitHub 归档**　首次本地交付后，经用户授权将源码和学习资料发布到 GitHub。`delivery/` 保存冻结的实验数据和读本，工作目录 `results/` 仍供本机使用。模型留在本机，未触发远端 CI。
+
 **恢复工作**　先检查 Git 状态，保留现有模型、测量和构建。运行 `python3 -B benchmarks/verify_delivery.py` 核对证据，或从 `python3 scripts/lab.py 10 --gdb` 进入第一个拒绝案例。Windows 本地交付目录为 `D:\AdaptiveSpec-delivery`，源码开发在 WSL 的 `~/src/AdaptiveSpec`。使用方法见 [本机访问](WSL.md)。下次有原版 24 条输入时，另开目录重新评测。CUDA 实机测试需要对应设备。服务仍为本机回环单工作线程，多请求连续合批为单独实验。
 
 ## 设备与启动记录
@@ -118,3 +120,7 @@ results/boundary/{cpu,hip} 共 124 条，含首项结束、EOG 和预算相遇�
 离线读本已用 Edge 在 320–1440 像素之间共 7 个宽度测试，核对 36 个页面、84 个可打开的源码或配置、77 处公式、22 份流程图、12 份纵向图和 6 张性能图。见 results/quality/guide-test.jsonl 与 guide.json。双设备逐轮页见 results/trace.html。
 
 交付采用单独的源码和证据清单。逐一检查当前与历史源码快照、脱敏日志、原始记录和内嵌资源。仅保留公开输入衍生数据，不打包模型、用户路径、未跟踪需求、虚拟环境、编译产物与 .git。复核入口见 FINAL_REPORT.md 和交付目录的 START-HERE.md。没有上传代码或启动远端 CI。
+
+## 学习归档
+
+`python3 -B benchmarks/verify_delivery.py --root delivery/results` 通过。冻结的 257 个文件包含 4,224 条矩阵记录、124 条边界记录、28 条快速检查和两组各 972 行的数值结果。48 份早期材料单独放入 `delivery/extra-runs/`。解压和发布前检查文件名、内容及归档摘要。

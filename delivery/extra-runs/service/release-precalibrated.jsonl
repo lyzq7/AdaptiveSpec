@@ -1,0 +1,36 @@
+{"address": "127.0.0.1", "device": {"argmax": "avx2", "batch": 256, "calibration_ms": 2832.340799, "context": 2048, "flash": false, "gpu_layers": 0, "kv_bytes_per_token": 114688, "profile": {"gpu_layers": 0, "kv_bytes": 114688, "long_ctx": 512, "long_ms": [19.348926, 27.88141, 36.518966, 58.059836], "short_ctx": 32, "short_ms": [15.839308, 23.997815, 30.227642, 47.362121], "threads": 6, "weight_bytes": 633495552}, "sequences": 4, "threads": 6, "vocab_size": 151936, "weights_bytes": 633495552}, "event": "listening", "max_output": 256, "port": 32999, "queue": 4}
+{"code": "invalid", "event": "request", "serial": 0, "status": 400, "wall_ms": 0.070042}
+{"code": "invalid", "event": "request", "serial": 0, "status": 400, "wall_ms": 0.019745}
+{"code": "invalid", "event": "request", "serial": 0, "status": 400, "wall_ms": 0.016931}
+{"code": "invalid", "event": "request", "serial": 0, "status": 400, "wall_ms": 0.030173}
+{"code": "invalid", "event": "request", "serial": 0, "status": 400, "wall_ms": 0.026457}
+{"code": "invalid", "event": "request", "serial": 0, "status": 400, "wall_ms": 0.0244}
+{"code": "invalid", "event": "request", "serial": 0, "status": 400, "wall_ms": 0.023477}
+{"code": "context", "event": "request", "serial": 0, "status": 422, "wall_ms": 0.023349}
+{"code": "context", "event": "request", "serial": 1, "status": 422, "wall_ms": 2.19255}
+{"code": "timeout", "event": "request", "serial": 2, "status": 504, "wall_ms": 1.179489}
+{"code": "ok", "event": "request", "serial": 3, "status": 200, "wall_ms": 139.088596}
+{"code": "duplicate", "event": "request", "serial": 0, "status": 409, "wall_ms": 0.047626}
+{"code": "timeout", "event": "request", "serial": 5, "status": 504, "wall_ms": 25.57746}
+{"code": "busy", "event": "request", "serial": 0, "status": 429, "wall_ms": 0.019167}
+{"code": "cancelled", "event": "request", "serial": 6, "status": 409, "wall_ms": 2.448297}
+{"code": "cancelled", "event": "request", "serial": 7, "status": 409, "wall_ms": 2.689189}
+{"code": "cancelled", "event": "request", "serial": 8, "status": 409, "wall_ms": 2.334107}
+{"code": "cancelled", "event": "request", "serial": 9, "status": 409, "wall_ms": 2.774042}
+{"code": "cancelled", "event": "request", "serial": 4, "status": 409, "wall_ms": 43.831384}
+{"code": "cancelled", "event": "request", "serial": 10, "status": 409, "wall_ms": 25.837603}
+{"code": "ok", "event": "request", "serial": 11, "status": 200, "wall_ms": 226.187422}
+{"code": "ok", "event": "request", "serial": 12, "status": 200, "wall_ms": 338.170981}
+{"code": "ok", "event": "request", "serial": 13, "status": 200, "wall_ms": 534.717423}
+{"code": "ok", "event": "request", "serial": 14, "status": 200, "wall_ms": 771.602212}
+{"code": "ok", "event": "request", "serial": 15, "status": 200, "wall_ms": 221.781108}
+{"code": "ok", "event": "request", "serial": 16, "status": 200, "wall_ms": 478.998196}
+{"code": "ok", "event": "request", "serial": 17, "status": 200, "wall_ms": 670.170019}
+{"code": "ok", "event": "request", "serial": 18, "status": 200, "wall_ms": 866.996354}
+{"code": "ok", "event": "request", "serial": 19, "status": 200, "wall_ms": 196.287978}
+{"code": "ok", "event": "request", "serial": 20, "status": 200, "wall_ms": 389.206593}
+{"code": "ok", "event": "request", "serial": 21, "status": 200, "wall_ms": 672.883219}
+{"code": "ok", "event": "request", "serial": 22, "status": 200, "wall_ms": 792.282788}
+{"code": "cancelled", "event": "request", "serial": 24, "status": 409, "wall_ms": 9.276807}
+{"code": "cancelled", "event": "request", "serial": 23, "status": 409, "wall_ms": 21.704406}
+{"event": "stopped", "metrics": {"active": 0, "busy": 1, "cancelled": 8, "capacity": 4, "closed": true, "completed": 13, "depth": 0, "duplicates": 1, "failed": 1, "high_water": 4, "invalid": 0, "queue_ms_total": 3770.1841200000003, "service_ms_total": 2663.753495, "submitted": 24, "timeouts": 2, "tokens": 152}}

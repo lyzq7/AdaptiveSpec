@@ -1,0 +1,503 @@
+Start testing: Dec 26 15:26 CST
+----------------------------------------------------------
+1/10 Testing: unit
+1/10 Test: unit
+Command: "<project>/build/hip/unit_tests"
+Directory: <project>/build/hip
+"unit" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+Running main() from <project>/.deps/gtest/googletest/src/gtest_main.cc
+[==========] Running 41 tests from 14 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from Greedy
+[ RUN      ] Greedy.StableAndFinite
+[       OK ] Greedy.StableAndFinite (0 ms)
+[ RUN      ] Greedy.RandomTailAndTies
+[       OK ] Greedy.RandomTailAndTies (30 ms)
+[----------] 2 tests from Greedy (30 ms total)
+
+[----------] 1 test from Limits
+[ RUN      ] Limits.Validate
+[       OK ] Limits.Validate (0 ms)
+[----------] 1 test from Limits (0 ms total)
+
+[----------] 6 tests from Dispatcher
+[ RUN      ] Dispatcher.BoundsAndValidation
+[       OK ] Dispatcher.BoundsAndValidation (0 ms)
+[ RUN      ] Dispatcher.DeadlinesDoNotWaitForHead
+[       OK ] Dispatcher.DeadlinesDoNotWaitForHead (40 ms)
+[ RUN      ] Dispatcher.ActiveTimeoutAndRecovery
+[       OK ] Dispatcher.ActiveTimeoutAndRecovery (81 ms)
+[ RUN      ] Dispatcher.CloseCompletesEveryPromise
+[       OK ] Dispatcher.CloseCompletesEveryPromise (0 ms)
+[ RUN      ] Dispatcher.FaultContainment
+[       OK ] Dispatcher.FaultContainment (0 ms)
+[ RUN      ] Dispatcher.ParallelClientsIsolated
+[       OK ] Dispatcher.ParallelClientsIsolated (41 ms)
+[----------] 6 tests from Dispatcher (164 ms total)
+
+[----------] 5 tests from Batching
+[ RUN      ] Batching.JoinLeaveAndSlotReuse
+[       OK ] Batching.JoinLeaveAndSlotReuse (0 ms)
+[ RUN      ] Batching.KvAdmission
+[       OK ] Batching.KvAdmission (0 ms)
+[ RUN      ] Batching.IsolationFuzz
+[       OK ] Batching.IsolationFuzz (14 ms)
+[ RUN      ] Batching.RejectAndCleanOnFault
+[       OK ] Batching.RejectAndCleanOnFault (0 ms)
+[ RUN      ] Batching.PrefixOverlapAndUnavailability
+[       OK ] Batching.PrefixOverlapAndUnavailability (0 ms)
+[----------] 5 tests from Batching (15 ms total)
+
+[----------] 2 tests from Cache
+[ RUN      ] Cache.RollbackFallback
+[       OK ] Cache.RollbackFallback (0 ms)
+[ RUN      ] Cache.FaultLeavesCleanState
+[       OK ] Cache.FaultLeavesCleanState (0 ms)
+[----------] 2 tests from Cache (0 ms total)
+
+[----------] 1 test from Backend
+[ RUN      ] Backend.BoundsAndProtocol
+[       OK ] Backend.BoundsAndProtocol (0 ms)
+[----------] 1 test from Backend (0 ms total)
+
+[----------] 1 test from Baseline
+[ RUN      ] Baseline.LimitsEosAndInterrupt
+[       OK ] Baseline.LimitsEosAndInterrupt (0 ms)
+[----------] 1 test from Baseline (0 ms total)
+
+[----------] 2 tests from Draft
+[ RUN      ] Draft.MultiCandidate
+[       OK ] Draft.MultiCandidate (0 ms)
+[ RUN      ] Draft.RandomDifferential
+[       OK ] Draft.RandomDifferential (17 ms)
+[----------] 2 tests from Draft (17 ms total)
+
+[----------] 1 test from Verify
+[ RUN      ] Verify.ShiftAndBudget
+[       OK ] Verify.ShiftAndBudget (0 ms)
+[----------] 1 test from Verify (0 ms total)
+
+[----------] 2 tests from Spec
+[ RUN      ] Spec.BatchCallAndEos
+[       OK ] Spec.BatchCallAndEos (0 ms)
+[ RUN      ] Spec.RandomRequestsAgainstBaseline
+[       OK ] Spec.RandomRequestsAgainstBaseline (4 ms)
+[----------] 2 tests from Spec (4 ms total)
+
+[----------] 8 tests from Policy
+[ RUN      ] Policy.PressureAndRecovery
+[       OK ] Policy.PressureAndRecovery (0 ms)
+[ RUN      ] Policy.MeasuredContextAndMemory
+[       OK ] Policy.MeasuredContextAndMemory (0 ms)
+[ RUN      ] Policy.SlowsDownThenRecovers
+[       OK ] Policy.SlowsDownThenRecovers (0 ms)
+[ RUN      ] Policy.TrueEndToEndCostWins
+[       OK ] Policy.TrueEndToEndCostWins (0 ms)
+[ RUN      ] Policy.Calibration
+[       OK ] Policy.Calibration (0 ms)
+[ RUN      ] Policy.CandidateValueUsesConditionalPrefix
+[       OK ] Policy.CandidateValueUsesConditionalPrefix (0 ms)
+[ RUN      ] Policy.MemoryLimitAlsoAppliesDuringExploration
+[       OK ] Policy.MemoryLimitAlsoAppliesDuringExploration (0 ms)
+[ RUN      ] Policy.OptionalMinimumSuffixIsStrict
+[       OK ] Policy.OptionalMinimumSuffixIsStrict (0 ms)
+[----------] 8 tests from Policy (0 ms total)
+
+[----------] 6 tests from Runtime
+[ RUN      ] Runtime.InputValidation
+[       OK ] Runtime.InputValidation (0 ms)
+[ RUN      ] Runtime.DeviceSamplerBounds
+[       OK ] Runtime.DeviceSamplerBounds (0 ms)
+[ RUN      ] Runtime.RoundTrip
+[       OK ] Runtime.RoundTrip (0 ms)
+[ RUN      ] Runtime.RejectCorruptTrace
+[       OK ] Runtime.RejectCorruptTrace (0 ms)
+[ RUN      ] Runtime.ReplayStopsAndLegacySchema
+[       OK ] Runtime.ReplayStopsAndLegacySchema (0 ms)
+[ RUN      ] Runtime.MinimumSuffixReplay
+[       OK ] Runtime.MinimumSuffixReplay (0 ms)
+[----------] 6 tests from Runtime (2 ms total)
+
+[----------] 3 tests from Tree
+[ RUN      ] Tree.TrieAndLongest
+[       OK ] Tree.TrieAndLongest (0 ms)
+[ RUN      ] Tree.RejectStaleOrMixedPaths
+[       OK ] Tree.RejectStaleOrMixedPaths (0 ms)
+[ RUN      ] Tree.SpeculativeIntegration
+[       OK ] Tree.SpeculativeIntegration (0 ms)
+[----------] 3 tests from Tree (0 ms total)
+
+[----------] 1 test from Lattice
+[ RUN      ] Lattice.ConditionalAndAlternatives
+[       OK ] Lattice.ConditionalAndAlternatives (0 ms)
+[----------] 1 test from Lattice (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 41 tests from 14 test suites ran. (235 ms total)
+[  PASSED  ] 41 tests.
+<end of output>
+Test time =   0.24 sec
+----------------------------------------------------------
+Test Passed.
+"unit" end time: Dec 26 15:26 CST
+"unit" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/10 Testing: backend_revision
+2/10 Test: backend_revision
+Command: "/usr/bin/python3" "tests/correctness/backend_revision_test.py" "<project>/.deps/runtime-hip"
+Directory: <project>
+"backend_revision" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK
+runtime-hip ggml_commit() = 7b923e60af99-aspec
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"backend_revision" end time: Dec 26 15:26 CST
+"backend_revision" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/10 Testing: performance
+3/10 Test: performance
+Command: "/usr/bin/python3" "tests/performance/benchmark_test.py" "<project>/build/hip/ngram_bench"
+Directory: <project>
+"performance" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.210s
+
+OK
+<end of output>
+Test time =   1.26 sec
+----------------------------------------------------------
+Test Passed.
+"performance" end time: Dec 26 15:26 CST
+"performance" time elapsed: 00:00:01
+----------------------------------------------------------
+
+4/10 Testing: datasets
+4/10 Test: datasets
+Command: "/usr/bin/python3" "tests/correctness/import_test.py"
+Directory: <project>
+"datasets" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"datasets" end time: Dec 26 15:26 CST
+"datasets" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/10 Testing: torch
+5/10 Test: torch
+Command: "/usr/bin/bash" "scripts/torch-test.sh"
+Directory: <project>
+"torch" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+test_block_parameters_and_rms (__main__.Tree.test_block_parameters_and_rms) ... ok
+test_commit (__main__.Tree.test_commit) ... ok
+test_explicit_heads_against_grouped (__main__.Tree.test_explicit_heads_against_grouped) ... ok
+test_invalid_or_cross_branch (__main__.Tree.test_invalid_or_cross_branch) ... ok
+test_random_trees (__main__.Tree.test_random_trees) ... ok
+test_residual_and_gated_ffn (__main__.Tree.test_residual_and_gated_ffn) ... ok
+test_rope_preserves_norm (__main__.Tree.test_rope_preserves_norm) ... ok
+test_visibility (__main__.Tree.test_visibility) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.407s
+
+OK
+{"shape": [8, 64], "max_path_error": 2.55351295663786e-15, "sibling_error": 0.0, "branch_change": 3.157255571869835, "positions": [0, 1, 2, 3, 3, 4, 4, 4], "mask": [[1, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0], [1, 1, 1, 0, 1, 0, 0, 0], [1, 1, 1, 1, 0, 1, 0, 0], [1, 1, 1, 0, 1, 0, 1, 0], [1, 1, 1, 0, 1, 0, 0, 1]]}
+<end of output>
+Test time =   3.14 sec
+----------------------------------------------------------
+Test Passed.
+"torch" end time: Dec 26 15:26 CST
+"torch" time elapsed: 00:00:03
+----------------------------------------------------------
+
+6/10 Testing: learned
+6/10 Test: learned
+Command: "<project>/build/hip/learned_tests"
+Directory: <project>
+"learned" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+Running main() from <project>/.deps/gtest/googletest/src/gtest_main.cc
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 4 tests from Learned
+[ RUN      ] Learned.RejectWrongPair
+[       OK ] Learned.RejectWrongPair (1605 ms)
+[ RUN      ] Learned.FeatureInjectionAndRollback
+[       OK ] Learned.FeatureInjectionAndRollback (5245 ms)
+[ RUN      ] Learned.OnlyFreshFeatureRows
+[       OK ] Learned.OnlyFreshFeatureRows (3428 ms)
+[ RUN      ] Learned.Auxiliary
+[       OK ] Learned.Auxiliary (4643 ms)
+[----------] 4 tests from Learned (14923 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 1 test suite ran. (14923 ms total)
+[  PASSED  ] 4 tests.
+<end of output>
+Test time =  15.34 sec
+----------------------------------------------------------
+Test Passed.
+"learned" end time: Dec 26 15:26 CST
+"learned" time elapsed: 00:00:15
+----------------------------------------------------------
+
+7/10 Testing: logits
+7/10 Test: logits
+Command: "/usr/bin/python3" "tests/correctness/logits.py" "<project>/build/hip/logit_probe" "hip"
+Directory: <project>
+"logits" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+hip: 486 full-row comparisons passed
+<end of output>
+Test time =   9.03 sec
+----------------------------------------------------------
+Test Passed.
+"logits" end time: Dec 26 15:26 CST
+"logits" time elapsed: 00:00:09
+----------------------------------------------------------
+
+8/10 Testing: kernels
+8/10 Test: kernels
+Command: "/usr/bin/bash" "scripts/hip-test.sh"
+Directory: <project>
+"kernels" start time: Dec 26 15:26 CST
+Output:
+----------------------------------------------------------
+AMD Radeon RX 9070 XT total=16977985536 free=14875992064
+direct=17952 graph=17952 nodes=32
+top1 reference rows=720
+HIP checks passed, results/micro/hip.csv
+<end of output>
+Test time =  12.37 sec
+----------------------------------------------------------
+Test Passed.
+"kernels" end time: Dec 26 15:27 CST
+"kernels" time elapsed: 00:00:12
+----------------------------------------------------------
+
+9/10 Testing: top1
+9/10 Test: top1
+Command: "/usr/bin/python3" "experiments/top1.py" "--smoke"
+Directory: <project>
+"top1" start time: Dec 26 15:27 CST
+Output:
+----------------------------------------------------------
+1/1 [1/4] core-replacement-repeat-1 ok
+1/1 [2/4] core-replacement-completion-1 ok
+1/1 [3/4] core-replacement-long-1 ok
+1/1 [4/4] core-replacement-zh-1 ok
+[
+  {
+    "mode": "baseline",
+    "pairs": 4,
+    "generated_per_side": 96,
+    "host_ms": 940.5982100000001,
+    "gpu_ms": 894.264298,
+    "speedup": 1.0518123245036448,
+    "ci_low": null,
+    "ci_high": null,
+    "host_tps": 102.06270751886716,
+    "gpu_tps": 107.35081364055529,
+    "host_calls": 98,
+    "gpu_calls": 98,
+    "host_logit_rows": 98,
+    "gpu_logit_rows": 98
+  },
+  {
+    "mode": "fixed2",
+    "pairs": 4,
+    "generated_per_side": 96,
+    "host_ms": 938.475322,
+    "gpu_ms": 897.3461500000001,
+    "speedup": 1.0458342324196743,
+    "ci_low": null,
+    "ci_high": null,
+    "host_tps": 102.29357954284066,
+    "gpu_tps": 106.98212724264766,
+    "host_calls": 85,
+    "gpu_calls": 85,
+    "host_logit_rows": 114,
+    "gpu_logit_rows": 114
+  },
+  {
+    "mode": "fixed4",
+    "pairs": 4,
+    "generated_per_side": 96,
+    "host_ms": 946.03783,
+    "gpu_ms": 993.102424,
+    "speedup": 0.9526085196626204,
+    "ci_low": null,
+    "ci_high": null,
+    "host_tps": 101.47585747178842,
+    "gpu_tps": 96.66676636769542,
+    "host_calls": 82,
+    "gpu_calls": 82,
+    "host_logit_rows": 128,
+    "gpu_logit_rows": 128
+  },
+  {
+    "mode": "fixed8",
+    "pairs": 4,
+    "generated_per_side": 96,
+    "host_ms": 1042.216874,
+    "gpu_ms": 922.985409,
+    "speedup": 1.1291802273767038,
+    "ci_low": null,
+    "ci_high": null,
+    "host_tps": 92.11134687500751,
+    "gpu_tps": 104.01031160829542,
+    "host_calls": 80,
+    "gpu_calls": 80,
+    "host_logit_rows": 154,
+    "gpu_logit_rows": 154
+  },
+  {
+    "mode": "acceptance",
+    "pairs": 4,
+    "generated_per_side": 96,
+    "host_ms": 947.54026,
+    "gpu_ms": 905.950587,
+    "speedup": 1.0459072201031643,
+    "ci_low": null,
+    "ci_high": null,
+    "host_tps": 101.31495626370535,
+    "gpu_tps": 105.96604426064575,
+    "host_calls": 85,
+    "gpu_calls": 85,
+    "host_logit_rows": 124,
+    "gpu_logit_rows": 124
+  },
+  {
+    "mode": "cost",
+    "pairs": 4,
+    "generated_per_side": 96,
+    "host_ms": 917.5806279999999,
+    "gpu_ms": 878.898525,
+    "speedup": 1.0440120240274608,
+    "ci_low": null,
+    "ci_high": null,
+    "host_tps": 104.6229585396173,
+    "gpu_tps": 109.22762670468698,
+    "host_calls": 82,
+    "gpu_calls": 82,
+    "host_logit_rows": 111,
+    "gpu_logit_rows": 111
+  },
+  {
+    "mode": "hardware",
+    "pairs": 4,
+    "generated_per_side": 96,
+    "host_ms": 984.452098,
+    "gpu_ms": 905.2576099999999,
+    "speedup": 1.0874828193932555,
+    "ci_low": null,
+    "ci_high": null,
+    "host_tps": 97.5161718838655,
+    "gpu_tps": 106.04716153670336,
+    "host_calls": 87,
+    "gpu_calls": 86,
+    "host_logit_rows": 112,
+    "gpu_logit_rows": 120
+  }
+]
+<end of output>
+Test time =  18.91 sec
+----------------------------------------------------------
+Test Passed.
+"top1" end time: Dec 26 15:27 CST
+"top1" time elapsed: 00:00:18
+----------------------------------------------------------
+
+10/10 Testing: real
+10/10 Test: real
+Command: "<project>/build/hip/real_tests"
+Directory: <project>
+"real" start time: Dec 26 15:27 CST
+Output:
+----------------------------------------------------------
+Running main() from <project>/.deps/gtest/googletest/src/gtest_main.cc
+[==========] Running 11 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 10 tests from Real
+[ RUN      ] Real.Tokenizer
+[       OK ] Real.Tokenizer (0 ms)
+[ RUN      ] Real.IndependentGreedy
+ Paris. The capital of France is also the capital of the | TTFT 112.89 ms, TPOT 8.05008 ms
+[       OK ] Real.IndependentGreedy (302 ms)
+[ RUN      ] Real.RecomputeVsIncremental
+[       OK ] Real.RecomputeVsIncremental (403 ms)
+[ RUN      ] Real.ManyRollbacksAndRebuild
+[       OK ] Real.ManyRollbacksAndRebuild (283 ms)
+[ RUN      ] Real.FixedMatchesAndBatches
+[       OK ] Real.FixedMatchesAndBatches (1947 ms)
+[ RUN      ] Real.AdaptivePolicy
+ms: 6.07974 8.56305 10.241 13.8142 
+ms: 6.13264 9.29946 11.876 17.6644 
+[       OK ] Real.AdaptivePolicy (1300 ms)
+[ RUN      ] Real.BranchMask
+[       OK ] Real.BranchMask (190 ms)
+[ RUN      ] Real.TreeDecode
+[       OK ] Real.TreeDecode (353 ms)
+[ RUN      ] Real.ContinuousAndPrefix
+[       OK ] Real.ContinuousAndPrefix (615 ms)
+[ RUN      ] Real.ContextLimitAndRecovery
+[       OK ] Real.ContextLimitAndRecovery (5096 ms)
+[----------] 10 tests from Real (10494 ms total)
+
+[----------] 1 test from Reduction
+[ RUN      ] Reduction.NumericAndPadding
+[       OK ] Reduction.NumericAndPadding (0 ms)
+[----------] 1 test from Reduction (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 2 test suites ran. (12499 ms total)
+[  PASSED  ] 11 tests.
+<end of output>
+Test time =  13.06 sec
+----------------------------------------------------------
+Test Passed.
+"real" end time: Dec 26 15:27 CST
+"real" time elapsed: 00:00:13
+----------------------------------------------------------
+
+End testing: Dec 26 15:27 CST
+
+correctness =  71.98 sec*proc
+
+performance =  13.63 sec*proc
+
+python =   3.28 sec*proc
+
+real =  56.33 sec*proc
+
+regression =   1.26 sec*proc
+
+unit =   0.24 sec*proc
+

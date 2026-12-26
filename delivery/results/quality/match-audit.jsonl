@@ -1,0 +1,2 @@
+{"device": "cpu", "records": 216, "cases": 24, "matched_responses": 144, "replayed": 144, "verified_rounds": 5567, "current_exe_rechecked": true, "raw_sha256": "44f285bc9a3edd364f58b85068cb9138c4a86157b494ca96c277c0fd20aca055"}
+{"device": "hip", "records": 216, "cases": 24, "matched_responses": 144, "replayed": 144, "verified_rounds": 5282, "current_exe_rechecked": true, "raw_sha256": "ef1472c0e3c9b237c91f32e0ef19d23ae64ca55f4aba103ebd34748eaed1eb5d"}

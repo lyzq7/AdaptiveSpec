@@ -1,0 +1,2 @@
+{"adaptive_rounds": 98, "device": "cpu", "records": 62, "replay": true, "stops": {"context": 13, "eos": 36, "error": 4, "length": 9}}
+{"adaptive_rounds": 98, "device": "hip", "records": 62, "replay": true, "stops": {"context": 13, "eos": 36, "error": 4, "length": 9}}

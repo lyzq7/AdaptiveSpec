@@ -1,0 +1,10 @@
+test_correct_token_does_not_hide_different_logits (__main__.ArchivedEvidence.test_correct_token_does_not_hide_different_logits) ... ok
+test_correct_total_does_not_hide_wrong_subgroup (__main__.ArchivedEvidence.test_correct_total_does_not_hide_wrong_subgroup) ... ok
+test_counts_must_support_coverage (__main__.ArchivedEvidence.test_counts_must_support_coverage) ... ok
+test_hash_cannot_hide_wrong_stop_or_eog (__main__.ArchivedEvidence.test_hash_cannot_hide_wrong_stop_or_eog) ... ok
+test_raw_integrity_and_labels (__main__.ArchivedEvidence.test_raw_integrity_and_labels) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.080s
+
+OK

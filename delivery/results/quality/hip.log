@@ -1,0 +1,43 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: <project>/build/hip
+[1/6] Linking CXX executable learned_tests
+[2/6] Linking CXX executable real_tests
+[3/6] Linking CXX executable aspec
+[4/6] Linking CXX executable logit_probe
+[5/6] Linking CXX executable aspec_server
+[6/6] Linking CXX executable batch_bench
+ninja: no work to do.
+Test project <project>/build/hip
+      Start  1: unit
+ 1/10 Test  #1: unit .............................   Passed    0.24 sec
+      Start  2: backend_revision
+ 2/10 Test  #2: backend_revision .................   Passed    0.08 sec
+      Start  3: performance
+ 3/10 Test  #3: performance ......................   Passed    1.26 sec
+      Start  4: datasets
+ 4/10 Test  #4: datasets .........................   Passed    0.06 sec
+      Start  5: torch
+ 5/10 Test  #5: torch ............................   Passed    3.14 sec
+      Start  6: learned
+ 6/10 Test  #6: learned ..........................   Passed   15.34 sec
+      Start  7: logits
+ 7/10 Test  #7: logits ...........................   Passed    9.03 sec
+      Start  8: kernels
+ 8/10 Test  #8: kernels ..........................   Passed   12.37 sec
+      Start  9: top1
+ 9/10 Test  #9: top1 .............................   Passed   18.91 sec
+      Start 10: real
+10/10 Test #10: real .............................   Passed   13.06 sec
+
+100% tests passed, 0 tests failed out of 10
+
+Label Time Summary:
+correctness    =  71.98 sec*proc (8 tests)
+performance    =  13.63 sec*proc (2 tests)
+python         =   3.28 sec*proc (3 tests)
+real           =  56.33 sec*proc (4 tests)
+regression     =   1.26 sec*proc (1 test)
+unit           =   0.24 sec*proc (1 test)
+
+Total Test time (real) =  73.49 sec

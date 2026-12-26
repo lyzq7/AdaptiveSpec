@@ -1,0 +1,25 @@
+ninja: no work to do.
+Test project <project>/build/release
+    Start 1: unit
+1/6 Test #1: unit .............................   Passed    0.22 sec
+    Start 2: datasets
+2/6 Test #2: datasets .........................   Passed    0.04 sec
+    Start 3: torch
+3/6 Test #3: torch ............................   Passed    2.53 sec
+    Start 4: learned
+4/6 Test #4: learned ..........................   Passed    7.83 sec
+    Start 5: http
+5/6 Test #5: http .............................   Passed   10.57 sec
+    Start 6: real
+6/6 Test #6: real .............................   Passed   40.34 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Label Time Summary:
+correctness    =  50.73 sec*proc (4 tests)
+python         =   2.57 sec*proc (2 tests)
+real           =  58.73 sec*proc (3 tests)
+stress         =  10.57 sec*proc (1 test)
+unit           =   0.22 sec*proc (1 test)
+
+Total Test time (real) =  61.52 sec

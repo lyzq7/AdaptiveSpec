@@ -209,6 +209,9 @@ def collect(parser, docs):
             if url.startswith("https://"):
                 return f'<a class="external" target="_blank" rel="noreferrer noopener" href="{html.escape(url, quote=True)}">{text}</a>'
             path = self.local(url)
+            # 归档目录只存在于仓库中，单文件读本保留查找路径。
+            if path == ROOT / "delivery/README.md":
+                return f"<span>{text}（仓库内 <code>delivery/README.md</code>）</span>"
             if path in keys:
                 return f'<a href="#{keys[path]}">{text}</a>'
             name = source_path(path)

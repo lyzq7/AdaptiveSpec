@@ -1,0 +1,82 @@
+{
+  "device": "hip",
+  "seed": 20261226,
+  "repeats": 3,
+  "tokens": 48,
+  "threads": 4,
+  "args": [
+    "--threads",
+    4,
+    "--context",
+    4096,
+    "--batch",
+    256,
+    "--model",
+    "models/Qwen3-0.6B-Q8_0.gguf",
+    "--gpu-layers",
+    99,
+    "--calibrate"
+  ],
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "engine_sha256": "79ba77eab6389c80cb229d1c9f2bdad541f04cba423d720160348fd74db4cbc1",
+  "llama_sha256": "3bfe00ded22e6e934b345d3860146e981edf6f2776570f14c127877e040f276c",
+  "cpu_kernels_sha256": "1cde6d02a4aec30c87bad9d78797af496264fe7e9a7829bb47509b89d373289f",
+  "source": "10eb671bb96271fb09f09a643950d6785e8cef8c",
+  "dirty": false,
+  "variants": {
+    "baseline": {
+      "mode": "baseline"
+    },
+    "hardware": {
+      "mode": "hardware"
+    },
+    "min3": {
+      "mode": "hardware",
+      "min_match": 3
+    }
+  },
+  "cases": 24,
+  "dataset_hash": "eaf807e19ae261411e84a8f3325aa8f6ef106873eabf3873efd34fae2d8a8ee1",
+  "warmup_per_variant": 1,
+  "started_utc": "2026-12-26T06:49:53Z",
+  "hip_sha256": "895476d6890bf9a6ab22186c42bb546e6a4df9adfbf3c9d5b2db42923191212d",
+  "runtime": {
+    "argmax": "avx2",
+    "batch": 256,
+    "calibration_ms": 910.02239,
+    "context": 4096,
+    "flash": false,
+    "gpu_layers": 99,
+    "kv_bytes_per_token": 114688,
+    "profile": {
+      "gpu_layers": 99,
+      "kv_bytes": 114688,
+      "long_ctx": 512,
+      "long_ms": [
+        7.565325,
+        10.083304,
+        12.847071,
+        18.560876
+      ],
+      "short_ctx": 32,
+      "short_ms": [
+        8.398228,
+        9.421667,
+        13.491873,
+        15.661994
+      ],
+      "threads": 4,
+      "weight_bytes": 633495552
+    },
+    "sequences": 4,
+    "threads": 4,
+    "vocab_size": 151936,
+    "weights_bytes": 633495552
+  },
+  "adapter_status": "host adapter counters",
+  "load_ms": 2262.146581,
+  "finished_utc": "2026-12-26T06:51:09Z",
+  "records": 216,
+  "mismatches": 0,
+  "raw_sha256": "ef1472c0e3c9b237c91f32e0ef19d23ae64ca55f4aba103ebd34748eaed1eb5d"
+}

@@ -1,0 +1,9 @@
+threads 1 median TPOT 41.368
+threads 2 median TPOT 29.724
+threads 4 median TPOT 19.3
+threads 6 median TPOT 16.084
+threads 8 median TPOT 13.231
+threads 12 median TPOT 12.858
+threads 16 median TPOT 1666.356
+scalar 28 {'latency_ms': 15058.533454, 'sample_ms': 196.56753599999985, 'logit_rows': 1253, 'forward_ms': 15045.807172}
+avx2 28 {'latency_ms': 14984.635384, 'sample_ms': 35.239622, 'logit_rows': 1253, 'forward_ms': 14972.254729999995}

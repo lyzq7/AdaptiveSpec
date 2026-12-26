@@ -1,0 +1,20 @@
+{
+  "repeats": 3,
+  "tokens": 32,
+  "gpu_layers": 0,
+  "threads": 6,
+  "batch": 32,
+  "context": 512,
+  "seed": 825,
+  "sha256": {
+    "Qwen3-1.7B-Q8_0.gguf": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+    "Qwen3-0.6B-Q8_0.gguf": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "qwen3-17b-dflash2-q4mix-d2t64k-hQ4_0.gguf": "ab0bea0d40c34f8ebf13301d1d5095de69d3795c197e7f64d495b3abc0b4d76f",
+    "aspec": "1d6ba20976dcaf6409c912cc523e73f020214b8b8f00ede56724a176e9b6f472"
+  },
+  "started_utc": "2026-12-26T06:27:54Z",
+  "records": 75,
+  "mismatches": 0,
+  "raw_sha256": "0d967d59cfb8a6620b89a9d4380813bb4d72297568546b4b749c6dd7a59a009e",
+  "finished_utc": "2026-12-26T06:29:58Z"
+}

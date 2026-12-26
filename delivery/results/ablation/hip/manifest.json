@@ -1,0 +1,81 @@
+{
+  "device": "hip",
+  "seed": 20261226,
+  "repeats": 3,
+  "tokens": 48,
+  "threads": 4,
+  "args": [
+    "--threads",
+    4,
+    "--context",
+    4096,
+    "--batch",
+    256,
+    "--model",
+    "models/Qwen3-0.6B-Q8_0.gguf",
+    "--gpu-layers",
+    99,
+    "--calibrate"
+  ],
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "engine_sha256": "dfe50297ecc63089117755fbbd6352514f28addf48ee146204a03d5a3a5d9c80",
+  "llama_sha256": "3bfe00ded22e6e934b345d3860146e981edf6f2776570f14c127877e040f276c",
+  "source": "4bcbc7058133c38e44cb6d5b5d42d1687a7a7f62",
+  "dirty": true,
+  "variants": {
+    "baseline": {
+      "mode": "baseline"
+    },
+    "ungated": {
+      "mode": "hardware",
+      "gate": false
+    },
+    "hardware": {
+      "mode": "hardware"
+    }
+  },
+  "cases": 24,
+  "dataset_hash": "eaf807e19ae261411e84a8f3325aa8f6ef106873eabf3873efd34fae2d8a8ee1",
+  "warmup_per_variant": 1,
+  "started_utc": "2026-12-26T05:15:38Z",
+  "hip_sha256": "da87f0de824e38439ad38c54c17d468f1a9966c6ee07c811aae1e8638979de48",
+  "runtime": {
+    "argmax": "avx2",
+    "batch": 256,
+    "calibration_ms": 623.521012,
+    "context": 4096,
+    "flash": false,
+    "gpu_layers": 99,
+    "kv_bytes_per_token": 114688,
+    "profile": {
+      "gpu_layers": 99,
+      "kv_bytes": 114688,
+      "long_ctx": 512,
+      "long_ms": [
+        5.37349,
+        7.733041,
+        9.7112,
+        14.028408
+      ],
+      "short_ctx": 32,
+      "short_ms": [
+        5.554217,
+        7.279493,
+        8.863425,
+        12.612162
+      ],
+      "threads": 4,
+      "weight_bytes": 633495552
+    },
+    "sequences": 4,
+    "threads": 4,
+    "vocab_size": 151936,
+    "weights_bytes": 633495552
+  },
+  "adapter_status": "host adapter counters",
+  "load_ms": 1446.994052,
+  "finished_utc": "2026-12-26T05:16:40Z",
+  "records": 216,
+  "mismatches": 0,
+  "raw_sha256": "eb92940f13ecfced63526dbab0f582767dd3b569069fd44cc5611179f91ac837"
+}

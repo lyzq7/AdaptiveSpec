@@ -1,0 +1,39 @@
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: .
+------------------------------------------------------------------------------
+File                                         Lines     Exec  Cover   Missing
+------------------------------------------------------------------------------
+apps/cli.cpp                                   136      116    85%   31,45-46,53,61,70,72,74,80,82,91,115,118,120,122,125,129-131,144
+apps/server.cpp                                186      167    89%   31-32,39,41,45,62,85-87,168,170,183,203-204,206,208,234-236
+include/adaptivespec/backend.hpp                11        9    81%   65,79
+include/adaptivespec/cache.hpp                   6        6   100%
+include/adaptivespec/draft.hpp                  11        9    81%   18,22
+include/adaptivespec/policy.hpp                  9        8    88%   25
+include/adaptivespec/runtime.hpp                 1        1   100%
+include/adaptivespec/verify.hpp                  1        1   100%
+src/backend/backend.cpp                         78       78   100%
+src/backend/greedy.cpp                          62       61    98%   24
+src/backend/llama.cpp                          174      140    80%   28,53,101-106,108,119,131-135,137,156,164-168,176,181,196,213,223-226,228-230,237
+src/backend/stable_reduction.hpp                18       18   100%
+src/backend/top1.hpp                             2        0     0%   12,14
+src/cache/cache.cpp                            108      106    98%   22,84
+src/draft/auxiliary.cpp                         48       43    89%   27,32,43,53-54
+src/draft/dflash.cpp                           138      123    89%   34,40,61,70,73,77,80,91,96,134,147,152,157,167,171
+src/draft/lattice.cpp                           36       36   100%
+src/draft/ngram.cpp                             84       84   100%
+src/engine/baseline.cpp                          8        8   100%
+src/engine/runtime.cpp                         268      258    96%   55-56,88,93,166-168,210,251,281
+src/engine/session.cpp                          66       64    97%   57,74
+src/engine/session.hpp                           2        2   100%
+src/engine/speculative.cpp                     107      102    95%   48,53,66,78,116
+src/metrics/memory.cpp                          23       21    91%   31-32
+src/policy/adaptive.cpp                        154      153    99%   93
+src/policy/calibration.cpp                      48       47    97%   37
+src/scheduler/batching.cpp                     159      154    96%   66,98,109,142,188
+src/scheduler/dispatcher.cpp                   166      160    96%   35-38,124-125
+src/verifier/tree.cpp                           67       65    97%   85,89
+src/verifier/verify.cpp                         13       13   100%
+------------------------------------------------------------------------------
+TOTAL                                         2190     2053    93%
+------------------------------------------------------------------------------

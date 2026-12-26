@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "n": 15,
+    "total_ms": 3591.537857,
+    "speedup": 1.0,
+    "tokens_s": 133.6474844792371,
+    "draft_ms": 0.0,
+    "calls": 483,
+    "accepted": 0,
+    "proposed": 0
+  },
+  "aux-k3": {
+    "n": 15,
+    "total_ms": 4508.884108,
+    "speedup": 0.796546943982797,
+    "tokens_s": 106.45649533292462,
+    "draft_ms": 153.13355606666667,
+    "calls": 168,
+    "accepted": 315,
+    "proposed": 435
+  },
+  "dflash2-k7": {
+    "n": 15,
+    "total_ms": 3867.392397,
+    "speedup": 0.9286716961501023,
+    "tokens_s": 124.1146360975276,
+    "draft_ms": 42.717715866666666,
+    "calls": 180,
+    "accepted": 303,
+    "proposed": 1002
+  },
+  "dflash2-k3": {
+    "n": 15,
+    "total_ms": 3566.861747,
+    "speedup": 1.0069181571225054,
+    "tokens_s": 134.57207877589207,
+    "draft_ms": 50.234731466666666,
+    "calls": 210,
+    "accepted": 273,
+    "proposed": 543
+  },
+  "dflash2-tree": {
+    "n": 15,
+    "total_ms": 5227.567294,
+    "speedup": 0.687038091527244,
+    "tokens_s": 91.82091267403204,
+    "draft_ms": 41.52928346666667,
+    "calls": 171,
+    "accepted": 312,
+    "proposed": 957
+  }
+}

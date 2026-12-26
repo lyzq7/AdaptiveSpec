@@ -1,0 +1,26 @@
+00 · 独立贪心与真实模型 aspec::baseline GDB/MI hit, exited normally
+10 · 候选拒绝与位置错位 aspec::verify GDB/MI hit, exited normally
+11 · 截断失败与重建 aspec::KVCache::resize_kv GDB/MI hit, exited normally
+12 · 调度退化与恢复 aspec::Adaptive::decide GDB/MI hit, exited normally
+00-learning-roadmap.md aspec::baseline hit
+01-project-overview.md aspec::Session::emit hit
+02-architecture.md aspec::Backend::run hit
+03-transformer-basics.md aspec::greedy hit
+04-attention-and-mask.md aspec::evaluate_tree hit
+05-prefill-and-decode.md aspec::Backend::ingest hit
+06-kv-cache.md aspec::KVCache::audit hit
+07-inference-engine.md aspec::load_model hit
+08-ngram-draft.md aspec::NGram::propose hit
+09-speculative-decoding.md aspec::KVCache::stage hit
+10-token-verification.md aspec::verify hit
+11-kv-cache-rollback.md aspec::KVCache::resize_kv hit
+12-adaptive-scheduling.md aspec::Adaptive::decide hit
+13-tree-attention.md aspec::select_branch hit
+14-dflash2.md aspec::walk_lattice hit
+15-hardware-optimization.md aspec::greedy hit
+16-memory-management.md aspec::continuous hit
+17-concurrency.md aspec::Dispatcher::finish hit
+18-benchmark.md aspec::Runner::run hit
+19-debugging.md aspec::KVCache::reset hit
+20-interview.md aspec::Adaptive::observe hit
+51 chapters, 98 code/test references, 21 source and test examples

@@ -1,0 +1,120 @@
+Running main() from <project>/.deps/gtest/googletest/src/gtest_main.cc
+[==========] Running 36 tests from 14 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from Greedy
+[ RUN      ] Greedy.StableAndFinite
+[       OK ] Greedy.StableAndFinite (0 ms)
+[ RUN      ] Greedy.RandomTailAndTies
+[       OK ] Greedy.RandomTailAndTies (27 ms)
+[----------] 2 tests from Greedy (27 ms total)
+
+[----------] 1 test from Limits
+[ RUN      ] Limits.Validate
+[       OK ] Limits.Validate (0 ms)
+[----------] 1 test from Limits (0 ms total)
+
+[----------] 6 tests from Dispatcher
+[ RUN      ] Dispatcher.BoundsAndValidation
+[       OK ] Dispatcher.BoundsAndValidation (0 ms)
+[ RUN      ] Dispatcher.DeadlinesDoNotWaitForHead
+[       OK ] Dispatcher.DeadlinesDoNotWaitForHead (41 ms)
+[ RUN      ] Dispatcher.ActiveTimeoutAndRecovery
+[       OK ] Dispatcher.ActiveTimeoutAndRecovery (80 ms)
+[ RUN      ] Dispatcher.CloseCompletesEveryPromise
+[       OK ] Dispatcher.CloseCompletesEveryPromise (0 ms)
+[ RUN      ] Dispatcher.FaultContainment
+[       OK ] Dispatcher.FaultContainment (0 ms)
+[ RUN      ] Dispatcher.ParallelClientsIsolated
+[       OK ] Dispatcher.ParallelClientsIsolated (33 ms)
+[----------] 6 tests from Dispatcher (157 ms total)
+
+[----------] 5 tests from Batching
+[ RUN      ] Batching.JoinLeaveAndSlotReuse
+[       OK ] Batching.JoinLeaveAndSlotReuse (0 ms)
+[ RUN      ] Batching.KvAdmission
+[       OK ] Batching.KvAdmission (0 ms)
+[ RUN      ] Batching.IsolationFuzz
+[       OK ] Batching.IsolationFuzz (11 ms)
+[ RUN      ] Batching.RejectAndCleanOnFault
+[       OK ] Batching.RejectAndCleanOnFault (0 ms)
+[ RUN      ] Batching.PrefixOverlapAndUnavailability
+[       OK ] Batching.PrefixOverlapAndUnavailability (0 ms)
+[----------] 5 tests from Batching (11 ms total)
+
+[----------] 2 tests from Cache
+[ RUN      ] Cache.RollbackFallback
+[       OK ] Cache.RollbackFallback (0 ms)
+[ RUN      ] Cache.FaultLeavesCleanState
+[       OK ] Cache.FaultLeavesCleanState (0 ms)
+[----------] 2 tests from Cache (0 ms total)
+
+[----------] 1 test from Backend
+[ RUN      ] Backend.BoundsAndProtocol
+[       OK ] Backend.BoundsAndProtocol (0 ms)
+[----------] 1 test from Backend (0 ms total)
+
+[----------] 1 test from Baseline
+[ RUN      ] Baseline.LimitsEosAndInterrupt
+[       OK ] Baseline.LimitsEosAndInterrupt (0 ms)
+[----------] 1 test from Baseline (0 ms total)
+
+[----------] 2 tests from Draft
+[ RUN      ] Draft.MultiCandidate
+[       OK ] Draft.MultiCandidate (0 ms)
+[ RUN      ] Draft.RandomDifferential
+[       OK ] Draft.RandomDifferential (14 ms)
+[----------] 2 tests from Draft (14 ms total)
+
+[----------] 1 test from Verify
+[ RUN      ] Verify.ShiftAndBudget
+[       OK ] Verify.ShiftAndBudget (0 ms)
+[----------] 1 test from Verify (0 ms total)
+
+[----------] 2 tests from Spec
+[ RUN      ] Spec.BatchCallAndEos
+[       OK ] Spec.BatchCallAndEos (0 ms)
+[ RUN      ] Spec.RandomRequestsAgainstBaseline
+[       OK ] Spec.RandomRequestsAgainstBaseline (3 ms)
+[----------] 2 tests from Spec (3 ms total)
+
+[----------] 7 tests from Policy
+[ RUN      ] Policy.PressureAndRecovery
+[       OK ] Policy.PressureAndRecovery (0 ms)
+[ RUN      ] Policy.MeasuredContextAndMemory
+[       OK ] Policy.MeasuredContextAndMemory (0 ms)
+[ RUN      ] Policy.SlowsDownThenRecovers
+[       OK ] Policy.SlowsDownThenRecovers (0 ms)
+[ RUN      ] Policy.TrueEndToEndCostWins
+[       OK ] Policy.TrueEndToEndCostWins (0 ms)
+[ RUN      ] Policy.Calibration
+[       OK ] Policy.Calibration (0 ms)
+[ RUN      ] Policy.CandidateValueUsesConditionalPrefix
+[       OK ] Policy.CandidateValueUsesConditionalPrefix (0 ms)
+[ RUN      ] Policy.MemoryLimitAlsoAppliesDuringExploration
+[       OK ] Policy.MemoryLimitAlsoAppliesDuringExploration (0 ms)
+[----------] 7 tests from Policy (0 ms total)
+
+[----------] 3 tests from Runtime
+[ RUN      ] Runtime.InputValidation
+[       OK ] Runtime.InputValidation (0 ms)
+[ RUN      ] Runtime.RoundTrip
+[       OK ] Runtime.RoundTrip (0 ms)
+[ RUN      ] Runtime.RejectCorruptTrace
+[       OK ] Runtime.RejectCorruptTrace (0 ms)
+[----------] 3 tests from Runtime (0 ms total)
+
+[----------] 2 tests from Tree
+[ RUN      ] Tree.TrieAndLongest
+[       OK ] Tree.TrieAndLongest (0 ms)
+[ RUN      ] Tree.SpeculativeIntegration
+[       OK ] Tree.SpeculativeIntegration (0 ms)
+[----------] 2 tests from Tree (0 ms total)
+
+[----------] 1 test from Lattice
+[ RUN      ] Lattice.ConditionalAndAlternatives
+[       OK ] Lattice.ConditionalAndAlternatives (0 ms)
+[----------] 1 test from Lattice (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 36 tests from 14 test suites ran. (215 ms total)
+[  PASSED  ] 36 tests.

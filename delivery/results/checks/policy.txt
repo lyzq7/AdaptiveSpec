@@ -1,0 +1,14 @@
+Running main() from <project>/.deps/gtest/googletest/src/gtest_main.cc
+Note: Google Test filter = Real.AdaptivePolicy
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Real
+[ RUN      ] Real.AdaptivePolicy
+ms: 13.5359 21.6303 27.2595 54.022 
+ms: 15.7663 22.1722 28.187 43.1094 
+[       OK ] Real.AdaptivePolicy (4125 ms)
+[----------] 1 test from Real (4125 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (4321 ms total)
+[  PASSED  ] 1 test.

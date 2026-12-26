@@ -1,0 +1,22 @@
+ninja: no work to do.
+Test project <project>/build/hip
+    Start 1: unit
+1/5 Test #1: unit .............................   Passed    0.22 sec
+    Start 2: learned
+2/5 Test #2: learned ..........................   Passed   10.72 sec
+    Start 3: logits
+3/5 Test #3: logits ...........................   Passed    8.34 sec
+    Start 4: kernels
+4/5 Test #4: kernels ..........................   Passed    9.99 sec
+    Start 5: real
+5/5 Test #5: real .............................   Passed   11.50 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Label Time Summary:
+correctness    =  40.55 sec*proc (4 tests)
+performance    =   9.99 sec*proc (1 test)
+real           =  30.56 sec*proc (3 tests)
+unit           =   0.22 sec*proc (1 test)
+
+Total Test time (real) =  40.77 sec

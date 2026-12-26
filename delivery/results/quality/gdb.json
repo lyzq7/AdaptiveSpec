@@ -1,0 +1,128 @@
+[
+  {
+    "lesson": "00-learning-roadmap.md",
+    "breakpoint": "aspec::baseline",
+    "tests": "Real.IndependentGreedy",
+    "gdb_run": true
+  },
+  {
+    "lesson": "01-project-overview.md",
+    "breakpoint": "aspec::Session::emit",
+    "tests": "Real.Tokenizer:Real.IndependentGreedy",
+    "gdb_run": true
+  },
+  {
+    "lesson": "02-architecture.md",
+    "breakpoint": "aspec::Backend::run",
+    "tests": "Backend.BoundsAndProtocol:Cache.FaultLeavesCleanState",
+    "gdb_run": true
+  },
+  {
+    "lesson": "03-transformer-basics.md",
+    "breakpoint": "aspec::greedy",
+    "tests": "Greedy.StableAndFinite",
+    "gdb_run": true
+  },
+  {
+    "lesson": "04-attention-and-mask.md",
+    "breakpoint": "aspec::evaluate_tree",
+    "tests": "Real.BranchMask",
+    "gdb_run": true
+  },
+  {
+    "lesson": "05-prefill-and-decode.md",
+    "breakpoint": "aspec::Backend::ingest",
+    "tests": "Baseline.LimitsEosAndInterrupt",
+    "gdb_run": true
+  },
+  {
+    "lesson": "06-kv-cache.md",
+    "breakpoint": "aspec::KVCache::audit",
+    "tests": "Cache.RollbackFallback",
+    "gdb_run": true
+  },
+  {
+    "lesson": "07-inference-engine.md",
+    "breakpoint": "aspec::load_model",
+    "tests": "Real.Tokenizer:Real.IndependentGreedy",
+    "gdb_run": true
+  },
+  {
+    "lesson": "08-ngram-draft.md",
+    "breakpoint": "aspec::NGram::propose",
+    "tests": "Draft.MultiCandidate:Draft.RandomDifferential",
+    "gdb_run": true
+  },
+  {
+    "lesson": "09-speculative-decoding.md",
+    "breakpoint": "aspec::KVCache::stage",
+    "tests": "Real.FixedMatchesAndBatches",
+    "gdb_run": true
+  },
+  {
+    "lesson": "10-token-verification.md",
+    "breakpoint": "aspec::verify",
+    "tests": "Verify.ShiftAndBudget",
+    "gdb_run": true
+  },
+  {
+    "lesson": "11-kv-cache-rollback.md",
+    "breakpoint": "aspec::KVCache::resize_kv",
+    "tests": "Cache.RollbackFallback:Cache.FaultLeavesCleanState",
+    "gdb_run": true
+  },
+  {
+    "lesson": "12-adaptive-scheduling.md",
+    "breakpoint": "aspec::Adaptive::decide",
+    "tests": "Policy.SlowsDownThenRecovers:Policy.CandidateValueUsesConditionalPrefix",
+    "gdb_run": true
+  },
+  {
+    "lesson": "13-tree-attention.md",
+    "breakpoint": "aspec::select_branch",
+    "tests": "Tree.TrieAndLongest",
+    "gdb_run": true
+  },
+  {
+    "lesson": "14-dflash2.md",
+    "breakpoint": "aspec::walk_lattice",
+    "tests": "Learned.FeatureInjectionAndRollback",
+    "gdb_run": true
+  },
+  {
+    "lesson": "15-hardware-optimization.md",
+    "breakpoint": "aspec::greedy",
+    "tests": "Greedy.RandomTailAndTies",
+    "gdb_run": true
+  },
+  {
+    "lesson": "16-memory-management.md",
+    "breakpoint": "aspec::continuous",
+    "tests": "Batching.KvAdmission",
+    "gdb_run": true
+  },
+  {
+    "lesson": "17-concurrency.md",
+    "breakpoint": "aspec::Dispatcher::finish",
+    "tests": "Dispatcher.FaultContainment",
+    "gdb_run": true
+  },
+  {
+    "lesson": "18-benchmark.md",
+    "breakpoint": "aspec::Runner::run",
+    "tests": "Runtime.RoundTrip",
+    "gdb_run": true
+  },
+  {
+    "lesson": "19-debugging.md",
+    "breakpoint": "aspec::KVCache::reset",
+    "tests": "Cache.FaultLeavesCleanState",
+    "gdb_run": true
+  },
+  {
+    "lesson": "20-interview.md",
+    "breakpoint": "aspec::Adaptive::observe",
+    "tests": "Real.AdaptivePolicy",
+    "gdb_run": true
+  }
+]

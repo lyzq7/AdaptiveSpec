@@ -1,0 +1,19 @@
+Test project <project>/build/release
+    Start 1: unit
+1/4 Test #1: unit .............................   Passed    0.02 sec
+    Start 2: torch
+2/4 Test #2: torch ............................   Passed    3.36 sec
+    Start 3: learned
+3/4 Test #3: learned ..........................   Passed    6.80 sec
+    Start 4: real
+4/4 Test #4: real .............................   Passed   14.80 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Label Time Summary:
+correctness    =  24.96 sec*proc (3 tests)
+python         =   3.36 sec*proc (1 test)
+real           =  21.61 sec*proc (2 tests)
+unit           =   0.02 sec*proc (1 test)
+
+Total Test time (real) =  24.99 sec

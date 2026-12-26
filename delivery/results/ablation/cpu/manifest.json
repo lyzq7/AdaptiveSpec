@@ -1,0 +1,80 @@
+{
+  "device": "cpu",
+  "seed": 20261226,
+  "repeats": 3,
+  "tokens": 48,
+  "threads": 8,
+  "args": [
+    "--threads",
+    8,
+    "--context",
+    4096,
+    "--batch",
+    256,
+    "--model",
+    "models/Qwen3-0.6B-Q8_0.gguf",
+    "--gpu-layers",
+    0,
+    "--calibrate"
+  ],
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "engine_sha256": "4d18fc302373f789767eac8befc5d03ca2ba794eb16fc39ed7d41f92ae4f4b6f",
+  "llama_sha256": "31b9398ffbf4d938d85e4df0cdd951dae4c7675947ca1b83785a83d8a82cf711",
+  "source": "4bcbc7058133c38e44cb6d5b5d42d1687a7a7f62",
+  "dirty": false,
+  "variants": {
+    "baseline": {
+      "mode": "baseline"
+    },
+    "ungated": {
+      "mode": "hardware",
+      "gate": false
+    },
+    "hardware": {
+      "mode": "hardware"
+    }
+  },
+  "cases": 24,
+  "dataset_hash": "eaf807e19ae261411e84a8f3325aa8f6ef106873eabf3873efd34fae2d8a8ee1",
+  "warmup_per_variant": 1,
+  "started_utc": "2026-12-26T05:12:26Z",
+  "runtime": {
+    "argmax": "avx2",
+    "batch": 256,
+    "calibration_ms": 1891.746279,
+    "context": 4096,
+    "flash": false,
+    "gpu_layers": 0,
+    "kv_bytes_per_token": 114688,
+    "profile": {
+      "gpu_layers": 0,
+      "kv_bytes": 114688,
+      "long_ctx": 512,
+      "long_ms": [
+        15.336538,
+        20.529856,
+        25.678227,
+        37.245778
+      ],
+      "short_ctx": 32,
+      "short_ms": [
+        13.452205,
+        18.141819,
+        21.92595,
+        32.60737
+      ],
+      "threads": 8,
+      "weight_bytes": 633495552
+    },
+    "sequences": 4,
+    "threads": 8,
+    "vocab_size": 151936,
+    "weights_bytes": 633495552
+  },
+  "adapter_status": "not sampled",
+  "load_ms": 334.427143,
+  "finished_utc": "2026-12-26T05:15:38Z",
+  "records": 216,
+  "mismatches": 0,
+  "raw_sha256": "dc9bfd2f49cd428696787ca716454defc1b38dacaaa3d50440fd2078a865a1d4"
+}

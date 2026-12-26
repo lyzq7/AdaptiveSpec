@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "baseline",
+    "pairs": 96,
+    "generated_per_side": 4608,
+    "host_ms": 29253.882746,
+    "gpu_ms": 27542.458473,
+    "speedup": 1.0621376728107883,
+    "ci_low": 1.0467282427415292,
+    "ci_high": 1.0825838849092904,
+    "host_tps": 157.51755211468708,
+    "gpu_tps": 167.30532622994582,
+    "host_calls": 4636,
+    "gpu_calls": 4636,
+    "host_logit_rows": 4636,
+    "gpu_logit_rows": 4636
+  },
+  {
+    "mode": "fixed8",
+    "pairs": 96,
+    "generated_per_side": 4608,
+    "host_ms": 28649.687694,
+    "gpu_ms": 26796.265447,
+    "speedup": 1.0691671849073843,
+    "ci_low": 1.0524758406499786,
+    "ci_high": 1.0928846023358874,
+    "host_tps": 160.839449602972,
+    "gpu_tps": 171.96426155406266,
+    "host_calls": 3388,
+    "gpu_calls": 3388,
+    "host_logit_rows": 7288,
+    "gpu_logit_rows": 7288
+  },
+  {
+    "mode": "hardware",
+    "pairs": 96,
+    "generated_per_side": 4608,
+    "host_ms": 27506.564614,
+    "gpu_ms": 26460.568718,
+    "speedup": 1.039530363354906,
+    "ci_low": 1.022863274240547,
+    "ci_high": 1.0627810636136672,
+    "host_tps": 167.52364625187215,
+    "gpu_tps": 174.1459168587474,
+    "host_calls": 3642,
+    "gpu_calls": 3650,
+    "host_logit_rows": 5209,
+    "gpu_logit_rows": 5780
+  }
+]
