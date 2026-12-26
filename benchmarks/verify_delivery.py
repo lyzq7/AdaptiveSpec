@@ -191,6 +191,41 @@ def verify_clean(results):
     return count
 
 
+def verify_smoke(results, replay_exe):
+    # 快速检查与大样本结果分开，按可执行文件摘要确认边界测试和快速检查用同一版本。
+    core = [dict(case, split="core-replacement") for case in inputs("core-replacement")]
+    subset = [core[0], next(item for item in core if item["category"] == "repeat")]
+    prompt_hash = hashlib.sha256(
+        json.dumps(subset, sort_keys=True).encode()
+    ).hexdigest()
+    count = 0
+    for device in ("cpu", "hip"):
+        path = results / ("smoke-final-" + device)
+        meta = load_json(path / "manifest.json")
+        edge = load_json(results / "boundary" / device / "manifest.json")
+        require(
+            meta["source"] == "75c8d6e547b0b907fe51a89d696c9130072bfb41"
+            and meta["dirty"] is False
+            and meta["variants"] == MODES
+            and meta["device"] == device
+            and meta["tokens"] == 24
+            and meta["repeats"] == 1
+            and meta["model_sha256"] == MODELS["target"][-1]
+            and meta["dataset_hash"] == prompt_hash
+            and meta["engine_sha256"] == edge["engine_sha256"],
+            "smoke build or dataset",
+        )
+        item = audit(path, replay_exe)
+        require(
+            item["cases"] == 2
+            and item["matched_responses"] == 12
+            and item["records"] == 14,
+            "smoke result count",
+        )
+        count += item["records"]
+    return count
+
+
 def verify_report(results):
     # 报告生成器写入新临时目录，杜绝重写已有原始证据或随代码分发的版本。
     with tempfile.TemporaryDirectory() as tmp:
@@ -249,6 +284,7 @@ def main():
                 "core_covered": verify_coverage(root / "quality/core.json"),
                 "service_runs": len(SERVICES),
                 "boundary": edges,
+                "smoke_requests": verify_smoke(root, opts.replay_exe),
                 "benchmark_report_matches": True,
             }
         )

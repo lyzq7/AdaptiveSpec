@@ -1,5 +1,7 @@
 # 本机进展
-当前阶段为干净目录复建、双后端回归和交付验收。已完成的功能、已修复问题和命令输出见下方按时序记录，未完成项以 TASKS.md 为准。原设计与原始 24 条仍缺失。
+**当前状态**　2026-12-26，本机 CPU 与 AMD HIP 开发、干净源码复建、实测、回归和文档验收已完成。详细范围见 [验收报告](FINAL_REPORT.md)、[任务清单](TASKS.md) 和 [尚受限制的事项](LIMITATIONS.md)。本机可执行范围内没有正在修改的模块。下方为按时序保留的历史记录，早期“下一步”和阶段性数据以最新结论为准。
+
+**恢复工作**　先检查 Git 状态，保留现有模型、测量和构建。运行 `python3 -B benchmarks/verify_delivery.py` 核对证据，或从 `python3 scripts/lab.py 10 --gdb` 进入第一个拒绝案例。Windows 本地交付目录为 `D:\AdaptiveSpec-delivery`，源码开发在 WSL 的 `~/src/AdaptiveSpec`。使用方法见 [本机访问](WSL.md)。下次有原版 24 条输入时，另开目录重新评测。CUDA 实机测试需要对应设备。服务仍为本机回环单工作线程，多请求连续合批为单独实验。
 
 ## 设备与启动记录
 WSL2 Ubuntu 26.04.1，16 vCPU Core Ultra 9 285H（AVX2/FMA/AVX-VNNI），15 GiB 内存、4 GiB swap。主机有 RX 9070 XT 与 Arc 140T，未见 NVIDIA/CUDA。D 盘约 126 GiB 可用，不能按虚拟盘标称 1 TiB 分配。
@@ -108,3 +110,11 @@ de0697b 从无 Git 的干净源码重建 CPU 后端和完整 Python 环境，通
 另一份 de0697b 源码从空目录使用本机已有 ROCm 工具链重新编译 HIP 和所有自有程序，10 项 CTest 通过。CPU、HIP 各 486 行的数值探针输出与工作区同设备对应 CSV 逐字节相同。共享库本身有构建路径以及编译标识的差异，不能保证不同目录生成相同二进制。详见 results/quality/clean-hip.log 与 fresh-comparison.json。
 
 results/boundary/{cpu,hip} 共 124 条，含首项结束、EOG 和预算相遇、剩 1 项的窗口、越界失败与之后的重复请求。每侧 36 次 eos、13 次 context、9 次 length、4 次没有可用空间的预期拒绝。每侧重放 98 轮自适应动作。5 个证据故障回归通过，错误结束符即使附带正确的文件摘要也会被识别。检查入口 python3 -B benchmarks/verify_delivery.py，所有结果在 results/quality/verify-delivery.log。
+
+## 交付验收
+
+75c8d6e 的干净 Git 工作区分别运行 scripts/benchmark.sh cpu 和 hip，参数 --quick --repeats 1 --tokens 24。两个设备各 14 条，24 个非基线结果逐 ID 和停止原因一致，回放 93 和 101 轮，证据见 results/quality/final-smoke.jsonl。入口快速检查和边界实验的两份可执行程序摘要逐设备对应。它们不计入正式速度报告。
+
+离线读本已用 Edge 在 320–1440 像素之间共 7 个宽度测试，核对 36 个页面、84 个可打开的源码或配置、77 处公式、22 份流程图、12 份纵向图和 6 张性能图。见 results/quality/guide-test.jsonl 与 guide.json。双设备逐轮页见 results/trace.html。
+
+交付采用单独的源码和证据清单。逐一检查当前与历史源码快照、脱敏日志、原始记录和内嵌资源。仅保留公开输入衍生数据，不打包模型、用户路径、未跟踪需求、虚拟环境、编译产物与 .git。复核入口见 FINAL_REPORT.md 和交付目录的 START-HERE.md。没有上传代码或启动远端 CI。

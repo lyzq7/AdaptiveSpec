@@ -64,7 +64,7 @@
 |HIP|10/10，含真实树、学习型草稿、整行数值、设备算子与设备采样|`results/quality/hip.log`|
 |静态分析|clang-format、Ruff 检查和格式、Shell 语法、自有 C++ 的 clang-tidy、HIP 配置下的主机侧后端检查通过|`results/quality/lint.log`、`hip-tidy.log`|
 |文档与调试|51 讲、98 处源码和测试映射、21 篇的源代码节选及 GoogleTest 名称已核实。21 个 GDB 断点和 4 组 GDB/MI 调试命令全部命中并正常退出|`results/quality/gdb.json`、`final-docs.log`|
-|离线读本|36 篇文档、按链接展开源码、数学公式、可切换方向的流程图。浏览器测试另核对完整源码复制文本和页面资源。|`results/quality/guide.json`、`guide-test.jsonl`|
+|离线读本|36 份文档、84 份源码及配置、77 处公式、22 张流程图、12 种纵向替代布局和 6 张实测图。Edge 在 320、390、470、740、900、1140、1440 像素下核对内容、复制文本和布局。|`results/quality/guide.json`、`guide-test.jsonl`|
 |浏览器回放|Edge 离线打开，320、390、492、711、930、1240 像素的交互与布局断言通过|`results/quality/viewer.jsonl`|
 
 一次 CPU 全套里的 GoogleTest 含 41 个核心用例、11 个真实后端用例、4 个学习型用例。Python 另有 3 个后端修订检查、8 个 PyTorch 参考用例、2 个数据导入用例、4 个性能回归用例，以及 CLI、整行 logits、HTTP 的独立断言程序。5 个交付证据故障测试单独执行。不同构建运行了相同的用例，没有把重复运行计作不同功能。
@@ -102,7 +102,7 @@
 ### 离线复核
 
 1. 本机运行 `python3 -B benchmarks/verify_delivery.py --replay-exe build/release/aspec`。在仅有源码和证据包的机器上省略 `--replay-exe`，使用 Python 标准库。两条路径均重算 CSV、JSON、JSONL 对应关系、交错顺序、实验分组、完整报告和图表。后者只检查日志的一致性，不实际执行 C++ 策略。
-2. 主实验与消融合计 4,224 次请求，另核对 972 行全词表对照摘要、1.7B、设备侧采样、连续合批、5 次服务压力实验和核心行覆盖率。详见 `results/quality/verify-delivery.log`。5 个故意破坏记录的测试确保错误的子组、logits、覆盖计数、结束标记和原始数据不会通过，见 `rejection-tests.log`。
+2. 主实验与消融合计 4,224 次请求，另核对两份 486 行全词表对照摘要及其独立复建记录、1.7B、设备侧采样、连续合批、124 条停止边界样本、28 条入口快速检查、5 次服务压力实验和核心行覆盖率。详见 `results/quality/verify-delivery.log`。5 个故意破坏记录的测试确保错误的子组、logits、覆盖计数、结束标记和原始数据不会通过，见 `rejection-tests.log`。
 3. 交付目录有独立的源码压缩包、证据压缩包、按测量版本导出的源码和可直接浏览的展开副本。日常改代码使用 WSL 目录 `~/src/AdaptiveSpec`，不要在两个副本间交替修改。
 
 ## 已实现但未完成验证
