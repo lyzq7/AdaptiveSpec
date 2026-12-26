@@ -8,6 +8,19 @@ Hardware-Aware Adaptive Speculative Decoding Engine
 
 [学习入口](docs/00-learning-roadmap.md) · [源码导航](docs/source-reading-guide.md) · [接口](docs/API.md) · [七模式实测](docs/BENCHMARK_REPORT.md) · [最终验收](docs/FINAL_REPORT.md) · [局限](docs/LIMITATIONS.md)
 
+## 本机实测摘要
+
+CPU 与 GPU 分组在本机执行，使用 Qwen3-0.6B Q8_0、非 Flash、贪心和最多 48 个输出 ID。每组 48 条不同输入，7 种策略，交错 5 轮。共 3,360 次请求，其中 2,880 次投机与对应贪心逐 ID 和停止原因一致。版本、逐轮记录与置信区间见[七模式报告](docs/BENCHMARK_REPORT.md)。
+
+|设备|贪心 token/s|硬件感知 token/s|总量比|独立留出比|减少目标调用|
+|---|---:|---:|---:|---:|---:|
+|Core Ultra 9 285H，8 线程|42.54|48.13|1.131×|1.170×|26.4%|
+|RX 9070 XT，HIP，4 线程|147.89|165.30|1.118×|1.140×|28.7%|
+
+总量比按贪心总时长除以策略总时长计算，不含加载和一次性标定。重复文本提升较大。GPU 的代码补全与数学推理略低于 1，区间均覆盖 1。CPU 固定 K=4、GPU 接受率策略的点估计各自最高。未取得原设计的 24 条正文，使用明确标记的替代开发集、独立留出集和扩展集。
+
+![CPU 七模式对照与实际前向次数](docs/evidence/cpu/overview.png)
+
 ## 在已经安装好的本机上运行
 
 Windows PowerShell 中可直接进入 Ubuntu 项目。若两个系统的账户名不同，先设置 `$env:WSL_USER`。下面的命令会实际调用 Linux 二进制。

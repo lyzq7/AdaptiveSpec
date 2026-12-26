@@ -53,3 +53,7 @@ CPU 第三轮已结束，零差异。新增特征行范围和前向代数检查�
 
 ## 接口与 Windows 入口
 README、API、DEMO、RESUME、WSL、源码指南、决策和限制已建立。RemoteSigned 会限制从共享路径直接运行 ps1，Windows 的 D 盘交付目录已放本地脚本，open-vscode.ps1 -CheckOnly 与 wsl.ps1 读取提交均成功，VS Code 1.151.1 和 WSL 扩展已确认。没有改全局策略或提交本机个人路径。学习型对照增补 sha256 与 summary.csv，复测写新目录。CPU 第五轮进行中。
+
+## 正式配对结果与独立重算
+两设备各 1680 条、零 ID 和停止原因差异，见 BENCHMARK_REPORT.md 与 docs/evidence。CPU 42.54→48.13 token/s，硬件策略 1.1314×，独立留出 1.1704×。HIP 147.89→165.30，1.1177×，留出 1.1399×。正式测量版本 3fdacf8，双侧基线分开。CSV、JSON、JSONL 交叉校验和固定种子顺序审计均通过。新 Release 重放旧日志，CPU 24206 轮、HIP 23408 轮意见完全相同，见 results/quality/replay-audit.jsonl。
+CPU 的旧版外层 Bash 在 run.py 结束后因运行中改写脚本而在分析阶段报错。原始清单与完整散列先通过独立验证，再对同一记录执行 analyze、plot、report。未丢弃或更改任何测量。接下来单独用新入口重跑小集，避免改写正在运行的入口。当前 Release、Debug 和 TSan 验收中。

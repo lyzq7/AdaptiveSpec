@@ -1,0 +1,95 @@
+{
+  "device": "cpu",
+  "seed": 20261226,
+  "repeats": 5,
+  "tokens": 48,
+  "threads": 8,
+  "args": [
+    "--threads",
+    8,
+    "--context",
+    4096,
+    "--batch",
+    256,
+    "--model",
+    "models/Qwen3-0.6B-Q8_0.gguf",
+    "--gpu-layers",
+    0,
+    "--calibrate"
+  ],
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "engine_sha256": "4d18fc302373f789767eac8befc5d03ca2ba794eb16fc39ed7d41f92ae4f4b6f",
+  "llama_sha256": "31b9398ffbf4d938d85e4df0cdd951dae4c7675947ca1b83785a83d8a82cf711",
+  "cpu_kernels_sha256": "b046c08abed99e4f81545fa66aac9ed7842192684744d8585fc0512475fc90d5",
+  "source": "3fdacf8f4913869a20e55c9a583d9a543c9181ca",
+  "dirty": false,
+  "variants": {
+    "baseline": {
+      "mode": "baseline"
+    },
+    "fixed2": {
+      "mode": "fixed",
+      "k": 2
+    },
+    "fixed4": {
+      "mode": "fixed",
+      "k": 4
+    },
+    "fixed8": {
+      "mode": "fixed",
+      "k": 8
+    },
+    "acceptance": {
+      "mode": "acceptance"
+    },
+    "cost": {
+      "mode": "cost"
+    },
+    "hardware": {
+      "mode": "hardware"
+    }
+  },
+  "cases": 48,
+  "dataset_hash": "ccebc24d5c502637ff26ca0ed4d8ba3df707a3a62a1cc3e827bf76941d9b4585",
+  "warmup_per_variant": 1,
+  "started_utc": "2026-12-26T05:36:29Z",
+  "runtime": {
+    "argmax": "avx2",
+    "batch": 256,
+    "calibration_ms": 2105.009022,
+    "context": 4096,
+    "flash": false,
+    "gpu_layers": 0,
+    "kv_bytes_per_token": 114688,
+    "profile": {
+      "gpu_layers": 0,
+      "kv_bytes": 114688,
+      "long_ctx": 512,
+      "long_ms": [
+        16.108677,
+        23.624999,
+        29.44518,
+        44.599779
+      ],
+      "short_ctx": 32,
+      "short_ms": [
+        13.929964,
+        18.293491,
+        23.487165,
+        33.702221
+      ],
+      "threads": 8,
+      "weight_bytes": 633495552
+    },
+    "sequences": 4,
+    "threads": 8,
+    "vocab_size": 151936,
+    "weights_bytes": 633495552
+  },
+  "adapter_status": "not sampled",
+  "load_ms": 356.788599,
+  "finished_utc": "2026-12-26T06:05:13Z",
+  "records": 1680,
+  "mismatches": 0,
+  "raw_sha256": "c7a26a460202f8420beeba89c76d89db90789e3dc2aee2f932eae448c0e4a72a"
+}
