@@ -23,12 +23,14 @@ struct Stream {
     hipStream_t s{};
     Stream() { check(hipStreamCreateWithFlags(&s, hipStreamNonBlocking)); }
     Stream(const Stream&) = delete;
+    Stream& operator=(const Stream&) = delete;
     ~Stream() { (void)hipStreamDestroy(s); }
 };
 struct Event {
     hipEvent_t e{};
     Event() { check(hipEventCreate(&e)); }
     Event(const Event&) = delete;
+    Event& operator=(const Event&) = delete;
     ~Event() { (void)hipEventDestroy(e); }
 };
 template <typename T, bool host = false> struct Buffer {
@@ -41,6 +43,7 @@ template <typename T, bool host = false> struct Buffer {
             check(hipMalloc(reinterpret_cast<void**>(&p), bytes));
     }
     Buffer(const Buffer&) = delete;
+    Buffer& operator=(const Buffer&) = delete;
     ~Buffer() {
         if constexpr (host)
             (void)hipHostFree(p);
@@ -55,6 +58,7 @@ struct Graph {
     hipGraphExec_t exec{};
     Graph() = default;
     Graph(const Graph&) = delete;
+    Graph& operator=(const Graph&) = delete;
     ~Graph() {
         if (exec)
             (void)hipGraphExecDestroy(exec);

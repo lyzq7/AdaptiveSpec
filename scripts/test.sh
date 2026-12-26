@@ -2,7 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:-release}
-if [[ "$mode" == hip ]]; then source scripts/rocm-env.sh; fi
+case "$mode" in
+  hip) source scripts/rocm-env.sh; device=hip ;;
+  cuda) device=cuda ;;
+  *) device=cpu ;;
+esac
+scripts/ensure-runtime.sh "$device"
 if [[ ! -e build/$mode/build.ninja ]]; then
   bash scripts/build.sh "$mode"
 else

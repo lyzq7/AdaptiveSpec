@@ -199,31 +199,66 @@ Json Runner::run(const Task& task, Control ctl) {
 Json replay(const Json& j) {
     const auto mode = strategy(j.at("mode").get<std::string>());
     Profile p{};
-    if (mode == Strategy::Hardware)
-        p = j.at("runtime").at("profile").get<Profile>();
+    if (j.contains("schema"))
+        integer(j, "schema", 0, 2, 2);
+    if (mode == Strategy::Hardware) {
+        const auto& v = j.at("runtime").at("profile");
+        // JSON 的数字可以超过 int，先检查范围再进入结构体，防止窄化后看起来合法。
+        for (auto name : {"short_ctx", "long_ctx", "threads", "gpu_layers"})
+            integer(v, name, 0, 0, 131072);
+        for (auto name : {"short_ms", "long_ms"}) {
+            const auto& costs = v.at(name);
+            if (!costs.is_array() || costs.size() != actions.size() ||
+                !std::ranges::all_of(costs, [](const auto& x) { return x.is_number(); }))
+                throw std::invalid_argument("invalid calibration shape");
+        }
+        p = v.get<Profile>();
+    }
     Tuning tuning;
     tuning.gate = j.value("gate", false);
     Adaptive policy(mode, p, tuning);
     size_t n = 0;
     if (!j.at("trace").is_array() || j.at("trace").size() > 131072)
         throw std::invalid_argument("trace must be an array");
-    for (const auto& point : j.at("trace")) {
+    const auto& trace = j.at("trace");
+    const int prompt = integer(j, "prompt_tokens", 0, 1, 131071);
+    const int generated = integer(j, "generated", 0, 1, 131072);
+    const auto stop = j.value("stop", "");
+    if (!prompt || !generated || prompt + generated > 131072 ||
+        (stop != "eos" && stop != "length" && stop != "context") || !j.at("ids").is_array() ||
+        j.at("ids").size() != static_cast<size_t>(generated))
+        throw std::invalid_argument("invalid trace total");
+    // 第一项由 prefill 产生。后续 context 必须加上上轮 emitted，剩余预算同步递减。
+    int produced = 1, remaining = -1;
+    for (const auto& point : trace) {
         auto normalized = point;
         if (!j.contains("schema") && !point.contains("candidate"))
             normalized["candidate"] = point.at("proposed");
-        auto r = normalized.get<Round>();
-        if (r.remaining < 1 || r.remaining > 131072 || r.context < 1 || r.context > 131072 ||
-            r.candidate < 0 || r.candidate > r.requested || r.proposed < 0 ||
-            r.proposed > r.candidate || r.rows != 1 + r.proposed || r.emitted > r.remaining ||
-            r.emitted < r.accepted || r.accepted < 0 || r.accepted > 8 || r.emitted - r.accepted > 1 ||
+        for (auto name : {"context", "remaining", "requested", "candidate", "proposed", "rows", "match",
+                          "accepted", "emitted"})
+            integer(normalized, name, 0, 0, 131072);
+        const auto r = normalized.get<Round>();
+        const bool last = n + 1 == trace.size();
+        const bool ends_in_draft = last && stop == "eos" && r.emitted == r.accepted;
+        if (r.context != prompt + produced || (n && r.remaining != remaining) || r.remaining < 1 ||
+            r.context + r.remaining > 131072 || r.candidate > r.requested ||
+            r.candidate >= r.remaining || r.proposed > r.candidate || r.rows != 1 + r.proposed ||
+            r.emitted > r.remaining || r.accepted > r.proposed || r.emitted < 1 ||
+            (ends_in_draft
+                 ? r.rejected
+                 : (r.emitted != r.accepted + 1 || r.rejected != (r.accepted < r.proposed))) ||
             !std::isfinite(r.free_ratio) || r.free_ratio < -1 || r.free_ratio > 1)
             throw std::invalid_argument("invalid trace row");
+        remaining = r.remaining - r.emitted;
+        produced += r.emitted;
         auto d = policy.decide({r.context, r.remaining, r.free_ratio});
         if (d.k != r.requested || d.reason != r.reason || policy.limit(r) != r.proposed)
             throw std::invalid_argument("policy divergence at " + std::to_string(n));
         policy.observe(r);
         ++n;
     }
+    if (produced != generated || (n && stop != "eos" && remaining != 0))
+        throw std::invalid_argument("truncated trace");
     return {{"ok", true}, {"verified_rounds", n}};
 }
 Json error_report(const std::exception& e) {

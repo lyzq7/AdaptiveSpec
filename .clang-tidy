@@ -1,0 +1,4 @@
+Checks: '-*,clang-analyzer-core.*,clang-analyzer-cplusplus.*,clang-analyzer-deadcode.*,clang-analyzer-unix.*,bugprone-use-after-move,bugprone-branch-clone,bugprone-dangling-handle,bugprone-sizeof-expression,bugprone-suspicious-semicolon,bugprone-infinite-loop,bugprone-unchecked-optional-access,bugprone-incorrect-roundings,bugprone-assert-side-effect,performance-unnecessary-value-param,performance-for-range-copy'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|/)(include/adaptivespec|src)/.*'
+FormatStyle: file

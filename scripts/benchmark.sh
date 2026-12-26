@@ -10,6 +10,7 @@ case "$device" in
  cuda) build=cuda ;;
  *) echo "usage: scripts/benchmark.sh [cpu|hip|cuda] [--quick] [--out DIR] [--repeats N]" >&2;exit 2 ;;
 esac
+scripts/ensure-runtime.sh "$device"
 if [[ ! -f build/$build/build.ninja ]]; then
   scripts/build.sh "$build"
 else
@@ -22,6 +23,7 @@ while [[ $# -gt 0 ]];do
   if [[ $1 == --out ]];then out=${2:?missing output directory};shift 2;else args+=("$1");shift;fi
 done
 .venv/bin/python benchmarks/run.py --device "$device" --out "$out" "${args[@]}"
+.venv/bin/python benchmarks/audit.py "$out"
 .venv/bin/python benchmarks/analyze.py "$out"
 .venv/bin/python benchmarks/plot.py "$out"
 echo "Results: $out"

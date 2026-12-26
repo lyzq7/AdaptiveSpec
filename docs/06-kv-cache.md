@@ -38,7 +38,7 @@ if (computed() != static_cast<int>(expected))
 
 旧位置每层概念上有 `K,V:[S,Hkv,d]`。以 28 层、8 个 KV 头、头维 128、每元素 2 字节计算，一项 $2\times28\times8\times128\times2=114688$ 字节，为 112 KiB。2048 个位置是 224 MiB。上面的 7 个临时 ID 只有 28 字节有效载荷。重置复用的是预分配空间，进程 RSS 未下降不等价于 KV 泄漏。
 
-**误区与追问**　只查长度能发现写错某个位置的向量吗？不能。`Real.RecomputeVsIncremental` 每次清空重算整个前缀再比较下一个 ID。`logits` 测试进一步比较全词表，覆盖相同前缀下的多种物理布局。
+**误区与面试追问**　只查长度能发现写错某个位置的向量吗？不能。`Real.RecomputeVsIncremental` 每次清空重算整个前缀再比较下一个 ID。`logits` 测试进一步比较全词表，覆盖相同前缀下的多种物理布局。
 
 ## 在本机验证
 

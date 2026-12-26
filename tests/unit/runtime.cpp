@@ -44,4 +44,46 @@ TEST(Runtime, RejectCorruptTrace) {
         bad["trace"][0][key] = -20;
         EXPECT_THROW(replay(bad), std::invalid_argument) << key;
     }
+    ASSERT_GT(j["trace"].size(), 2u);
+    for (auto key : {"context", "remaining", "emitted", "rows"}) {
+        auto bad = j;
+        auto& field = bad["trace"][1][key];
+        field = field.get<int>() + 1;
+        EXPECT_THROW(replay(bad), std::invalid_argument) << key;
+        field = j["trace"][1][key].get<int>() + (1LL << 32);
+        EXPECT_THROW(replay(bad), std::invalid_argument) << key;
+    }
+    auto bad = j;
+    bad["trace"][1]["rejected"] = !j["trace"][1]["rejected"].get<bool>();
+    EXPECT_THROW(replay(bad), std::invalid_argument);
+    bad = j;
+    bad["trace"].erase(1);
+    EXPECT_THROW(replay(bad), std::invalid_argument);
+    bad = j;
+    bad["trace"].erase(bad["trace"].size() - 1);
+    EXPECT_THROW(replay(bad), std::invalid_argument);
+    bad = j;
+    bad["runtime"]["profile"]["long_ms"].push_back(0.);
+    EXPECT_THROW(replay(bad), std::invalid_argument);
+    bad = j;
+    bad["schema"] = 3;
+    EXPECT_THROW(replay(bad), std::invalid_argument);
+    bad = j;
+    bad["generated"] = 1;
+    EXPECT_THROW(replay(bad), std::invalid_argument);
+}
+TEST(Runtime, ReplayStopsAndLegacySchema) {
+    Fake b;
+    Runner r(b);
+    auto task = parse_task({{"mode", "cost"}, {"prompt", "abc"}, {"trace", true}});
+    auto j = r.run(task);
+    j.erase("schema");
+    j.erase("gate");
+    for (auto& row : j["trace"])
+        row.erase("candidate");
+    EXPECT_EQ(replay(j)["verified_rounds"], j["trace"].size());
+    b.predict = [](View) { return 256; };
+    EXPECT_EQ(replay(r.run(task))["verified_rounds"], 0);
+    b.predict = [](View h) { return h.size() == 4 ? 256 : 1; };
+    EXPECT_EQ(replay(r.run(task))["verified_rounds"], 1);
 }

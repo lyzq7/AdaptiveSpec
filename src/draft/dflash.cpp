@@ -14,7 +14,9 @@ namespace {
 // 这里不调用第三方生成循环：只通过 llama.h 执行目标特征提取、草稿上下文注入与
 // 非因果块前向。专为已核对的 Qwen3-1.7B 组合设计，不按相似模型名称猜兼容性。
 class DFlash final : public DraftGenerator {
+    Backend& owner_;
     llama_context* target_;
+    Counters previous_{};
     int vocab_, hidden_, stride_, top_, block_, mask_;
     bool active_ = false;
     std::vector<int32_t> layers_;
@@ -42,7 +44,7 @@ class DFlash final : public DraftGenerator {
 
   public:
     DFlash(Backend& target, const std::string& file)
-        : target_(native(target)), vocab_(target.vocab_size()) {
+        : owner_(target), target_(native(target)), vocab_(target.vocab_size()) {
         auto c = target.limits();
         const auto* target_model = llama_get_model(target_);
         std::array<char, 64> buf{};
@@ -99,6 +101,7 @@ class DFlash final : public DraftGenerator {
         reset();
         for (int layer : layers_)
             llama_set_embeddings_layer_inp(target_, layer, true);
+        previous_ = owner_.stats();
         active_ = true;
     }
     void reset() noexcept override {
@@ -111,6 +114,16 @@ class DFlash final : public DraftGenerator {
     void consume(int first, std::span<const size_t> rows, const Control& ctl) override {
         if (!active_ || rows.empty() || past() != first)
             throw std::logic_error("DFlash2 feature cursor mismatch");
+        // 例：batch 上限 256 但最后一块只有 3 行，读取第 4 行可能得到旧请求残留。
+        // 只接受刚刚完成的一次前向的行。树赢家的物理行号可以有间隔，必须严格递增。
+        const auto current = owner_.stats();
+        const auto batch = current - previous_;
+        if (batch.calls != 1 || batch.rows < 1 || rows.size() > static_cast<size_t>(batch.rows) ||
+            owner_.past() != first + static_cast<int>(rows.size()))
+            throw std::logic_error("missing or stale target activation batch");
+        for (size_t j = 0; j < rows.size(); ++j)
+            if (rows[j] >= static_cast<size_t>(batch.rows) || (j && rows[j] <= rows[j - 1]))
+                throw std::out_of_range("feature row outside current path");
         // T 个有效节点、L 个抽取层。拼接 L 份 [M,D] 中的选定行到 [T,L*D]。
         // 原始指针属 target，只在下一次 process 前有效。复用暂存区，最多 B 行。
         const size_t dim = layers_.size() * hidden_;
@@ -120,8 +133,6 @@ class DFlash final : public DraftGenerator {
             if (!src)
                 throw std::runtime_error("DFlash2 target activation unavailable");
             for (size_t j = 0; j < rows.size(); j++) {
-                if (rows[j] >= llama_n_batch(target_))
-                    throw std::out_of_range("feature row");
                 std::copy_n(src + rows[j] * hidden_, hidden_, features_.data() + j * dim + l * hidden_);
             }
         }
@@ -134,10 +145,14 @@ class DFlash final : public DraftGenerator {
         execute(ctl);
         if (past() != first + static_cast<int>(rows.size()))
             throw std::runtime_error("failed to inject features");
+        previous_ = current;
     }
     Choices propose(View h, int k, int width, const Control& ctl) override {
         if (!k)
             return {};
+        if (k < 0 || k > 64 || width < 1 || width > 16 ||
+            h.size() > static_cast<size_t>(owner_.limits().context))
+            throw std::invalid_argument("invalid DFlash2 draft");
         if (!active_ || h.empty() || past() != static_cast<int>(h.size()) - 1)
             throw std::logic_error("draft prefix mismatch");
         auto* b = batch_.get();

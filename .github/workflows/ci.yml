@@ -1,0 +1,29 @@
+name: AdaptiveSpec checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ninja-build cmake g++ curl python3
+      - name: Pin and build the CPU backend
+        run: JOBS=2 DEVICE=cpu scripts/deps.sh
+      - name: Check examples, unit tests and memory safety
+        run: |
+          python3 scripts/check-docs.py
+          for mode in release asan ubsan; do
+            cmake --preset "$mode" -DASPEC_REAL=OFF -DASPEC_LEARNED=OFF -DASPEC_PYTHON=OFF
+            cmake --build --preset "$mode" -j 2
+            ctest --preset "$mode"
+          done
+      - name: Check measured-work invariants
+        run: python3 tests/performance/benchmark_test.py build/release/ngram_bench

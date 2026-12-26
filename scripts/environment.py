@@ -94,7 +94,7 @@ def main():
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion | ConvertTo-Json -Compress",
+            "Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match 'Radeon|Intel|NVIDIA' } | Select-Object Name,DriverVersion | ConvertTo-Json -Compress",
         )
         if output:
             info["windows_adapters"] = json.loads(output)

@@ -6,8 +6,8 @@ python3 scripts/cpu-hook.py
 device=${DEVICE:-cpu}
 case "$device" in
   cpu) flags=(-DGGML_CUDA=OFF -DGGML_HIP=OFF) ;;
-  cuda) flags=(-DGGML_CUDA=ON) ;;
-  hip) python3 scripts/hip-hook.py; flags=(-DGGML_HIP=ON -DGGML_CUDA_FA_QUANTS=f16-f16 -DCMAKE_HIP_COMPILER_ROCM_ROOT="$ROCM_PATH" -DCMAKE_HIP_COMPILER="$HIPCXX" -DAMDGPU_TARGETS="${AMDGPU_TARGETS:-gfx1201}") ;;
+  cuda) flags=(-DGGML_CUDA=ON -DGGML_HIP=OFF) ;;
+  hip) python3 scripts/hip-hook.py; flags=(-DGGML_CUDA=OFF -DGGML_HIP=ON -DGGML_CUDA_FA_QUANTS=f16-f16 -DCMAKE_HIP_COMPILER_ROCM_ROOT="$ROCM_PATH" -DCMAKE_HIP_COMPILER="$HIPCXX" -DAMDGPU_TARGETS="${AMDGPU_TARGETS:-gfx1201}") ;;
   *) echo "unknown DEVICE: $device" >&2; exit 2 ;;
 esac
 root="$PWD/.deps/runtime-$device"
@@ -20,3 +20,4 @@ cmake -S .deps/llama -B ".deps/build-$device" -G Ninja \
   -DGGML_OPENMP=ON -DGGML_CCACHE=ON "${flags[@]}"
 cmake --build ".deps/build-$device" -j "${JOBS:-6}"
 cmake --install ".deps/build-$device"
+scripts/runtime-id.sh "$device" >"$root/.aspec-build-id"

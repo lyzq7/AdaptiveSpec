@@ -25,7 +25,10 @@ fi
 if $python; then
   python3 -c 'import sys;sys.exit("requirements.lock targets CPython 3.14 x86_64") if sys.version_info[:2]!=(3,14) else None'
   python3 -m venv .venv
-  .venv/bin/pip install --disable-pip-version-check -r requirements.lock
+  if ! .venv/bin/python scripts/verify-python.py --quiet; then
+    .venv/bin/pip install --disable-pip-version-check -r requirements.lock
+  fi
+  .venv/bin/python scripts/verify-python.py
   .venv/bin/pip check
 fi
 export DEVICE="$accelerator"

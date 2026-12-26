@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import subprocess
+import sys
 import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -96,14 +97,20 @@ def deps():
     dep.mkdir(exist_ok=True)
     for name, (repo, ref, sha) in ARCHIVES.items():
         dest = dep / name
+        path = ROOT / ".local/download" / f"{name}.tar.gz"
+        # 两个后端补丁脚本均以锁定的原包作基底。清掉下载缓存后也要能重新准备。
+        if not dest.exists() or name == "llama":
+            download(f"https://codeload.github.com/{repo}/tar.gz/{ref}", path, sha)
         if dest.exists():
             if (dest / ".archive-id").read_text().strip() != sha:
                 raise ValueError(
                     f"stale dependency {name}: move .deps/{name} away and retry"
                 )
             continue
-        path = ROOT / ".local/download" / f"{name}.tar.gz"
-        download(f"https://codeload.github.com/{repo}/tar.gz/{ref}", path, sha)
+        if not hasattr(tarfile, "data_filter") or sys.version_info < (3, 11):
+            raise SystemExit(
+                "Python >= 3.11 with tarfile data_filter required (3.12+ recommended)"
+            )
         with TemporaryDirectory(dir=dep) as d, tarfile.open(path) as archive:
             archive.extractall(d, filter="data")
             (tree,) = Path(d).iterdir()
