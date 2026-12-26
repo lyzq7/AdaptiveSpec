@@ -1,0 +1,67 @@
+#include "session.hpp"
+#include <algorithm>
+#include <fstream>
+#include <sys/resource.h>
+#include <unistd.h>
+
+namespace aspec {
+double Result::tpot_ms() const {
+    return ids.size() > 1 ? (latency_ms - ttft_ms) / static_cast<double>(ids.size() - 1) : 0;
+}
+double Result::tps() const {
+    return latency_ms > 0 ? 1000.0 * static_cast<double>(ids.size()) / latency_ms : 0;
+}
+
+Session::Session(Backend& b, const Request& r, const Control& c)
+    : before_(b.stats()), backend(b), req(r), ctl(c) {
+    ctl.check();
+    if (r.max_tokens <= 0 || r.max_tokens > 131072 || r.prompt.empty())
+        throw std::invalid_argument("invalid prompt or max_tokens");
+    prompt = b.tokenize(r.prompt);
+    if (prompt.empty() || prompt.size() >= static_cast<size_t>(b.limits().context))
+        throw std::length_error("prompt leaves no room in context");
+    result.prompt_tokens = static_cast<int>(prompt.size());
+    capacity = std::min(r.max_tokens, b.limits().context - result.prompt_tokens);
+    result.ids.reserve(capacity);
+    b.clear();
+}
+Token Session::start() {
+    auto t = Clock::now();
+    Token first = backend.ingest(prompt, 0, ctl);
+    result.prefill_ms = elapsed_ms(t);
+    result.prefill_calls = (backend.stats() - before_).calls;
+    return first;
+}
+bool Session::emit(Token t) {
+    ctl.check();
+    if (!left())
+        throw std::logic_error("output capacity exceeded");
+    const bool done = backend.eog(t);
+    result.ids.push_back(t);
+    if (!done)
+        result.text += backend.piece(t);
+    if (result.ids.size() == 1)
+        result.ttft_ms = elapsed_ms(begin_);
+    if (req.emit)
+        req.emit(t);
+    if (done)
+        result.stop = "eos";
+    else if (!left())
+        result.stop = capacity == req.max_tokens ? "length" : "context";
+    return !result.stop.empty();
+}
+Result Session::finish() {
+    if (result.stop.empty())
+        throw std::logic_error("unfinished generation");
+    result.latency_ms = elapsed_ms(begin_);
+    result.cpu_ms = 1000.0 * static_cast<double>(std::clock() - cpu_) / CLOCKS_PER_SEC;
+    result.target = backend.stats() - before_;
+    rusage usage{};
+    if (getrusage(RUSAGE_SELF, &usage) == 0)
+        result.peak_rss_kib = usage.ru_maxrss;
+    long pages{}, resident{};
+    if (std::ifstream("/proc/self/statm") >> pages >> resident)
+        result.rss_kib = resident * (sysconf(_SC_PAGESIZE) / 1024);
+    return std::move(result);
+}
+} // namespace aspec
